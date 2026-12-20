@@ -1,29 +1,27 @@
 // Renders the app icons and favicons into public/. Run: `npm run icons`.
-// The mark: a candle flame over a ridge, in the colours of the dawn photo at the top of the page.
+// The mark: a setting sun over a ridge, drawn like the depressed icon but in sunset colours.
 import sharp from 'sharp';
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const TOP = '#4d6f8f', MID = '#9b8aa8', LOW = '#eea58f', GLOW = '#ffd9b0', FLAME = '#fff0d8', RIDGE = '#33465f';
+const TOP = '#3b4670', MID = '#a5698d', LOW = '#f19a6b', GLOW = '#ffc79a', SUN = '#fff0d8', RIDGE = '#2b2f4d';
 const out = new URL('../public/icons/', import.meta.url);
 await mkdir(out, { recursive: true });
 
 // pad > 0 is the maskable icon: square, with the art inside the safe zone. Otherwise rounded corners.
 const mark = (s, pad = 0, round = !pad) => {
-  const inner = s - pad * 2, cx = s / 2, u = inner / 512, top = pad;
-  const y = (v) => top + v * u, x = (v) => pad + v * u;
-  const flame = `M${cx} ${y(150)}c${42 * u} ${52 * u} ${52 * u} ${92 * u} ${38 * u} ${124 * u}c${-9 * u} ${20 * u} ${-24 * u} ${30 * u} ${-38 * u} ${30 * u}s${-29 * u} ${-10 * u} ${-38 * u} ${-30 * u}c${-14 * u} ${-32 * u} ${-4 * u} ${-72 * u} ${38 * u} ${-124 * u}z`;
-  const ridge = `M0 ${y(360)}C${x(92)} ${y(319)} ${x(154)} ${y(324)} ${x(230)} ${y(352)}S${x(384)} ${y(314)} ${s} ${y(345)}V${s}H0z`;
+  const inner = s - pad * 2, cx = s / 2, u = inner / 512;
+  const y = (v) => pad + v * u, x = (v) => pad + v * u;
+  const ridge = `M0 ${y(372)}C${x(92)} ${y(331)} ${x(154)} ${y(336)} ${x(230)} ${y(364)}S${x(384)} ${y(326)} ${s} ${y(357)}V${s}H0z`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" width="${s}" height="${s}">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TOP}"/><stop offset="0.4" stop-color="${MID}"/><stop offset="0.66" stop-color="${LOW}"/></linearGradient>
-    <radialGradient id="glow" cx="${cx}" cy="${y(300)}" r="${200 * u}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${GLOW}" stop-opacity="0.75"/><stop offset="1" stop-color="${GLOW}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow" cx="${cx}" cy="${y(350)}" r="${215 * u}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${GLOW}" stop-opacity="0.75"/><stop offset="1" stop-color="${GLOW}" stop-opacity="0"/></radialGradient>
     ${round ? `<clipPath id="c"><rect width="${s}" height="${s}" rx="${s * 0.22}"/></clipPath>` : ''}
   </defs>
   <g${round ? ' clip-path="url(#c)"' : ''}>
     <rect width="${s}" height="${s}" fill="url(#sky)"/>
     <rect width="${s}" height="${s}" fill="url(#glow)"/>
-    <path d="${flame}" fill="${FLAME}"/>
-    <rect x="${cx - 20 * u}" y="${y(304)}" width="${40 * u}" height="${80 * u}" rx="${6 * u}" fill="${FLAME}" opacity="0.9"/>
+    <circle cx="${cx}" cy="${y(350)}" r="${102.4 * u}" fill="${SUN}"/>
     <path d="${ridge}" fill="${RIDGE}"/>
   </g>
 </svg>`;

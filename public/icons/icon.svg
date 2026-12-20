@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d6f8f"/><stop offset="0.4" stop-color="#9b8aa8"/><stop offset="0.66" stop-color="#eea58f"/></linearGradient>
-    <radialGradient id="glow" cx="256" cy="300" r="200" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd9b0" stop-opacity="0.75"/><stop offset="1" stop-color="#ffd9b0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4670"/><stop offset="0.4" stop-color="#a5698d"/><stop offset="0.66" stop-color="#f19a6b"/></linearGradient>
+    <radialGradient id="glow" cx="256" cy="350" r="215" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc79a" stop-opacity="0.75"/><stop offset="1" stop-color="#ffc79a" stop-opacity="0"/></radialGradient>
     <clipPath id="c"><rect width="512" height="512" rx="112.64"/></clipPath>
   </defs>
   <g clip-path="url(#c)">
     <rect width="512" height="512" fill="url(#sky)"/>
     <rect width="512" height="512" fill="url(#glow)"/>
-    <path d="M256 150c42 52 52 92 38 124c-9 20 -24 30 -38 30s-29 -10 -38 -30c-14 -32 -4 -72 38 -124z" fill="#fff0d8"/>
-    <rect x="236" y="304" width="40" height="80" rx="6" fill="#fff0d8" opacity="0.9"/>
-    <path d="M0 360C92 319 154 324 230 352S384 314 512 345V512H0z" fill="#33465f"/>
+    <circle cx="256" cy="350" r="102.4" fill="#fff0d8"/>
+    <path d="M0 372C92 331 154 336 230 364S384 326 512 357V512H0z" fill="#2b2f4d"/>
   </g>
 </svg>
