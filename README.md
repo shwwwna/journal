@@ -1,1 +1,34 @@
-# journal
+# journal.bysnstudio.com
+
+A private daily journal for an Orthodox Christian rule of life. The morning page covers thanksgiving, a word for the day, one virtue, a neighbour to serve, priorities and well-being. The evening page covers thanksgiving, progress, examination (with a "bring to confession" mark) and entrusting, closing with the Jesus Prayer. It also shows the last two weeks at a glance and has searchable past entries, backup and restore. No accounts, no analytics, works offline after the first visit.
+
+Entries are kept only in the browser's `localStorage` (key `orthodox-journal-v1`), one object per day keyed `YYYY-MM-DD`. Nothing is sent anywhere. Don't rename that key or the field ids in `src/scripts/journal.js`, or people's existing entries will disappear from view.
+
+Built with Astro (static output), served by Cloudflare Workers static assets. It shares its look with [depressed](https://github.com/shwwwna/depressed): `src/styles/tokens.css` and `base.css` are copied from there unchanged, and the sky photo is the same.
+
+## Run it
+
+```sh
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # writes dist/, including dist/sw.js
+npm run preview    # serve the build (the service worker is skipped on localhost)
+npm run icons      # regenerate public/icons and the favicons
+```
+
+## Where things are
+
+| What | Where |
+|---|---|
+| The page and its questions | `src/pages/index.astro` |
+| Saving, history, backup | `src/scripts/journal.js` |
+| Top bar, sky, footer, dark-mode toggle | `src/layouts/Base.astro` |
+| Styles | `src/styles/site.css` (on top of `tokens.css` and `base.css`) |
+| Offline | `src/sw.template.js`, filled in by the integration in `astro.config.mjs` after each build |
+| Security headers | `public/_headers` |
+
+## Deploy
+
+Pushing to `main` deploys through `.github/workflows/deploy.yml`, which needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with Workers Scripts edit permission on the account) and `CLOUDFLARE_ACCOUNT_ID`. To deploy by hand: `npm run deploy`.
+
+`wrangler.toml` binds the custom domain `journal.bysnstudio.com`, on the same Cloudflare account as verses and depressed.

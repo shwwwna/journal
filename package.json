@@ -1,0 +1,23 @@
+{
+  "name": "journal",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && wrangler deploy",
+    "icons": "node scripts/icons.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}

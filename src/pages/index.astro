@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Daily journal" description="A private daily journal for an Orthodox Christian rule of life: thanksgiving, a word for the day, one virtue, a neighbour to serve and your priorities in the morning; examination and entrusting in the evening. Saved only on your device.">
+  <Fragment slot="head">
+   <p class="head__label" id="dlabel">Today</p>
+   <h1 id="htitle">Morning</h1>
+   <p class="lead" id="hlead">Begin with your morning prayers.</p>
+   <div class="datenav">
+    <button class="btn btn--plain" id="prev" type="button" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <input type="date" id="pick" aria-label="Choose a date">
+    <button class="btn btn--plain" id="next" type="button" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="btn btn--plain" id="today" type="button">Back to today</button>
+   </div>
+  </Fragment>
+  <div class="wrap flow">
+  <div class="tabs" role="tablist" aria-label="Part of the day">
+   <button role="tab" id="tm" type="button" aria-selected="true" aria-controls="pm">Morning</button>
+   <button role="tab" id="te" type="button" aria-selected="false" aria-controls="pe">Evening</button>
+  </div>
+
+  <form id="form" autocomplete="off">
+   <ol class="plan" id="pm" role="tabpanel" aria-labelledby="tm">
+    <li class="panel part">
+     <label class="switch"><input type="checkbox" id="mPray"> Morning prayers said</label>
+    </li>
+    <li class="panel part">
+     <p class="step__count">1 of 6</p>
+     <h2>Thanksgiving</h2>
+     <p class="part__prompt">Three specific things I thank God for.</p>
+     <input class="field" type="text" id="thanks1" placeholder="A good night’s sleep" aria-label="First thing">
+     <input class="field" type="text" id="thanks2" placeholder="My sister’s phone call" aria-label="Second thing">
+     <input class="field" type="text" id="thanks3" placeholder="Liturgy on Sunday" aria-label="Third thing">
+    </li>
+    <li class="panel part">
+     <p class="step__count">2 of 6</p>
+     <h2>Word for the day</h2>
+     <p class="part__prompt">One line from today’s reading or the saint of the day.</p>
+     <textarea class="field" id="word" rows="2" placeholder="Rejoice always, pray without ceasing, give thanks in all circumstances. 1 Thess 5:16–18" aria-label="Word for the day"></textarea>
+    </li>
+    <li class="panel part">
+     <p class="step__count">3 of 6</p>
+     <h2>Virtue</h2>
+     <p class="part__prompt">Make it concrete: a moment and a response.</p>
+     <label class="sub" for="vWhen">When</label>
+     <input class="field" type="text" id="vWhen" placeholder="I feel irritated in a meeting">
+     <label class="sub" for="vDo">I will</label>
+     <input class="field" type="text" id="vDo" placeholder="pause and pray the Jesus Prayer once">
+    </li>
+    <li class="panel part">
+     <p class="step__count">4 of 6</p>
+     <h2>Neighbour</h2>
+     <p class="part__prompt">Who will I pray for or serve today?</p>
+     <input class="field" type="text" id="neighbor" placeholder="Call Grandmother; pray for a coworker who is ill" aria-label="Neighbour">
+    </li>
+    <li class="panel part">
+     <p class="step__count">5 of 6</p>
+     <h2>Priorities</h2>
+     <label class="sub" for="task">Most important task</label>
+     <input class="field" type="text" id="task">
+     <div class="pair">
+      <div><label class="sub" for="first">First action</label><input class="field" type="text" id="first"></div>
+      <div><label class="sub" for="start">Start time</label><input class="field" type="time" id="start"></div>
+     </div>
+    </li>
+    <li class="panel part">
+     <p class="step__count">6 of 6</p>
+     <h2>Well-being</h2>
+     <p class="part__prompt">What will I do today for body or mind?</p>
+     <input class="field" type="text" id="well" placeholder="A 30-minute walk; in bed by 11" aria-label="Well-being">
+    </li>
+   </ol>
+
+   <ol class="plan" id="pe" role="tabpanel" aria-labelledby="te" hidden>
+    <li class="panel part">
+     <label class="switch"><input type="checkbox" id="ePray"> Evening prayers said</label>
+    </li>
+    <li class="panel part">
+     <p class="step__count">1 of 4</p>
+     <h2>Thanksgiving</h2>
+     <p class="part__prompt">Where did I see God’s mercy today?</p>
+     <textarea class="field" id="mercy" rows="2" aria-label="Where I saw God's mercy"></textarea>
+    </li>
+    <li class="panel part">
+     <p class="step__count">2 of 4</p>
+     <h2>Progress</h2>
+     <p class="part__prompt">What meaningful work did I do?</p>
+     <textarea class="field" id="progress" rows="2" aria-label="Progress"></textarea>
+    </li>
+    <li class="panel part">
+     <p class="step__count">3 of 4</p>
+     <h2>Examination</h2>
+     <p class="part__prompt">Where did I fall short, and what will I make right? Keep it brief, then let it go.</p>
+     <textarea class="field" id="exam" rows="3" aria-label="Examination"></textarea>
+     <label class="switch"><input type="checkbox" id="confess"> Bring to confession</label>
+    </li>
+    <li class="panel part">
+     <p class="step__count">4 of 4</p>
+     <h2>Entrusting</h2>
+     <p class="part__prompt">What burden do I give to God tonight?</p>
+     <textarea class="field" id="entrust" rows="2" aria-label="Entrusting"></textarea>
+     <blockquote class="verse"><p>Lord Jesus Christ, Son of God, have mercy on me, a sinner. Glory to God for all things. Amen.</p></blockquote>
+    </li>
+   </ol>
+  </form>
+  <p class="notice" id="status" role="status"></p>
+
+  <section class="panel week" aria-labelledby="wk">
+   <h2 id="wk">Last two weeks</h2>
+   <div class="days" id="days"></div>
+   <p class="notice">Left dot: morning. Right dot: evening.</p>
+   <div class="figures">
+    <div><b id="streak">0</b><span>day streak</span></div>
+    <div><b id="total">0</b><span>days journaled</span></div>
+   </div>
+  </section>
+
+  <section class="past" id="past" aria-labelledby="ph">
+   <h2 id="ph">Past entries</h2>
+   <input class="field" type="search" id="search" placeholder="Search your entries" aria-label="Search your entries">
+   <ul class="items" id="hist"></ul>
+   <div class="actions">
+    <button class="btn" id="copy" type="button">Copy all</button>
+    <button class="btn" id="backup" type="button">Download backup</button>
+    <label class="btn" for="restore">Restore backup<input type="file" id="restore" accept="application/json,.json"></label>
+   </div>
+   <p class="notice">What you write is saved only in this browser on this device and is never sent anywhere. Download a backup now and then, and restore it to move your journal to another device.</p>
+  </section>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/journal.js';
+</script>
