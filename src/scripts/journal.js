@@ -50,6 +50,7 @@ function tab(which){
  const m=which==='m';
  $('tm').setAttribute('aria-selected',m);$('te').setAttribute('aria-selected',!m);
  $('pm').hidden=!m;$('pe').hidden=m;
+ document.querySelector('.sky').dataset.mode=which;
  $('htitle').textContent=m?'Morning':'Evening';
  $('hlead').textContent=m?'Begin with your morning prayers.':'Begin with your evening prayers.';
 }
