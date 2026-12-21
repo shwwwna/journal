@@ -22,7 +22,7 @@ npm run icons      # regenerate public/icons and the favicons
 |---|---|
 | The page and its questions | `src/pages/index.astro` |
 | Saving, history, backup | `src/scripts/journal.js` |
-| Top bar, sky, footer, dark-mode toggle | `src/layouts/Base.astro` |
+| Top bar, fixed sky, footer, dark-mode toggle | `src/layouts/Base.astro` |
 | Styles | `src/styles/site.css` (on top of `tokens.css` and `base.css`) |
 | Offline | `src/sw.template.js`, filled in by the integration in `astro.config.mjs` after each build |
 | Security headers | `public/_headers` |

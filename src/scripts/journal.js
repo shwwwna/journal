@@ -18,7 +18,7 @@ const filled=(o,keys)=>!!o&&keys.some(k=>o[k]);
 let entries={};
 try{entries=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let cur=ds(new Date()),timer=null,dirty=false;
-const status=t=>{$('status').textContent=t};
+let st;const status=t=>{$('status').textContent=t;clearTimeout(st);if(t&&t!=='Saving…')st=setTimeout(()=>{$('status').textContent=''},1800)};
 const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(entries))}catch(e){status('Could not save. This browser may be blocking storage.')}};
 
 function fill(){
@@ -44,15 +44,23 @@ function go(d){
  const t=ds(new Date());
  $('dlabel').textContent=d===t?'Today, '+nice(d):nice(d);
  $('today').hidden=d===t;
- fill();side();status('');
+ fill();side();progress();status('');
 }
+let part='m';
 function tab(which){
- const m=which==='m';
- $('tm').setAttribute('aria-selected',m);$('te').setAttribute('aria-selected',!m);
- $('pm').hidden=!m;$('pe').hidden=m;
- document.querySelector('.sky').dataset.mode=which;
- $('htitle').textContent=m?'Morning':'Evening';
- $('hlead').textContent=m?'Begin with your morning prayers.':'Begin with your evening prayers.';
+ if(which!=='h')part=which;
+ const m=which==='m',e=which==='e',h=which==='h';
+ $('tm').setAttribute('aria-selected',m);$('te').setAttribute('aria-selected',e);$('th').setAttribute('aria-selected',h);
+ $('pm').hidden=!m;$('pe').hidden=!e;$('past').hidden=!h;$('form').hidden=h;
+ document.querySelector('.sky').dataset.mode=e?'e':(h?part:'m');
+ $('htitle').textContent=h?'Past entries':m?'Morning':'Evening';
+ $('hlead').textContent=h?'Your days, kept on this device.':m?'Begin with your morning prayers.':'Begin with your evening prayers.';
+ progress();
+}
+function progress(){
+ const o=collect(),keys=part==='m'?M.slice(1):E.slice(1);
+ const groups=part==='m'?[['thanks1','thanks2','thanks3'],['word'],['vWhen','vDo'],['neighbor'],['task','first','start'],['well']]:[['mercy'],['progress'],['exam'],['entrust']];
+ document.querySelectorAll('#'+(part==='m'?'pm':'pe')+' .part').forEach((li,i)=>li.classList.toggle('done',groups[i].some(k=>o[k])));
 }
 function side(){
  const t=ds(new Date());
@@ -75,7 +83,7 @@ function asText(){
  return rows().map(r=>Object.entries(r).map(([k,v])=>k==='Date'?'## '+short(v):k+': '+v).join('\n')).join('\n\n');
 }
 
-$('form').addEventListener('input',()=>{dirty=true;status('Saving…');clearTimeout(timer);timer=setTimeout(save,700)});
+$('form').addEventListener('input',()=>{dirty=true;progress();status('Saving…');clearTimeout(timer);timer=setTimeout(save,700)});
 $('form').addEventListener('change',()=>{if(dirty)save()});
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('prev').addEventListener('click',()=>go(shift(cur,-1)));
@@ -84,8 +92,9 @@ $('today').addEventListener('click',()=>go(ds(new Date())));
 $('pick').addEventListener('change',e=>{if(e.target.value)go(e.target.value)});
 $('tm').addEventListener('click',()=>tab('m'));
 $('te').addEventListener('click',()=>tab('e'));
-document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const m=$('tm').getAttribute('aria-selected')==='true';tab(m?'e':'m');$(m?'te':'tm').focus()}});
-const jump=e=>{const b=e.target.closest('[data-d]');if(!b)return;go(b.dataset.d);$('main').scrollIntoView({behavior:'smooth'})};
+$('th').addEventListener('click',()=>tab('h'));
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const ids=['tm','te','th'],i=ids.findIndex(x=>$(x).getAttribute('aria-selected')==='true'),n=ids[(i+(e.key==='ArrowRight'?1:2))%3];$(n).click();$(n).focus()});
+const jump=e=>{const b=e.target.closest('[data-d]');if(!b)return;go(b.dataset.d);tab(part);scrollTo({top:0,behavior:'smooth'})};
 $('days').addEventListener('click',jump);
 $('hist').addEventListener('click',jump);
 $('search').addEventListener('input',side);
