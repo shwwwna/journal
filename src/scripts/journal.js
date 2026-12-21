@@ -3,7 +3,7 @@
 {
 const $=i=>document.getElementById(i);
 const M=['mPray','thanks1','thanks2','thanks3','word','vWhen','vDo','neighbor','task','first','start','well'];
-const E=['ePray','mercy','progress','exam','confess','entrust'];
+const E=['ePray','mercy','progress','exam','entrust'];
 const F=M.concat(E);
 const LBL={mPray:'Morning prayers',thanks1:'Thankful',thanks2:'Thankful',thanks3:'Thankful',word:'Word',vWhen:'Virtue, when',vDo:'I will',neighbor:'Neighbour',task:'Most important task',first:'First action',start:'Start time',well:'Well-being',ePray:'Evening prayers',mercy:'Mercy seen',progress:'Progress',exam:'Examination',confess:'Bring to confession',entrust:'Entrusted'};
 const KEY='orthodox-journal-v1';
@@ -26,7 +26,7 @@ function fill(){
  for(const k of F){const el=$(k);if(el.type==='checkbox')el.checked=!!o[k];else el.value=o[k]||''}
 }
 function collect(){
- const o={d:cur,t:Date.now()};
+ const o={...entries[cur],d:cur,t:Date.now()};
  for(const k of F){const el=$(k);o[k]=el.type==='checkbox'?el.checked:el.value}
  return o;
 }
