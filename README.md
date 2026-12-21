@@ -1,8 +1,8 @@
 # journal.bysnstudio.com
 
-A private daily journal for an Orthodox Christian rule of life. The morning page covers thanksgiving, a word for the day, one virtue, a neighbour to serve, priorities and well-being. The evening page covers thanksgiving, progress, examination and entrusting, closing with the Jesus Prayer. It also shows the last two weeks at a glance and has searchable past entries, backup and restore. No accounts, no analytics, works offline after the first visit.
+A private daily journal for an Orthodox Christian rule of life. The morning page covers thanksgiving, a word for the day, one virtue, a neighbour to serve, priorities and well-being. The evening page covers thanksgiving, progress, examination and entrusting, closing with the Jesus Prayer. It has a habit tracker (daily, weekly, monthly, quarterly and yearly checklists). It also shows the last two weeks at a glance and has searchable past entries, backup and restore. No accounts, no analytics, works offline after the first visit.
 
-Entries are kept only in the browser's `localStorage` (key `orthodox-journal-v1`), one object per day keyed `YYYY-MM-DD`. Nothing is sent anywhere. Don't rename that key or the field ids in `src/scripts/journal.js`, or people's existing entries will disappear from view.
+Entries are kept only in the browser's `localStorage` (key `orthodox-journal-v1`), one object per day keyed `YYYY-MM-DD`. Nothing is sent anywhere. Habit ticks are kept under `orthodox-journal-habits-v1`, keyed by period (`2026-12-21`, `2026-W52`, `2026-12`, `2026-Q4`, `2026`); backups include them under `_habits`. Don't rename those keys or the field ids in `src/scripts/journal.js`, or people's existing entries will disappear from view.
 
 Built with Astro (static output), served by Cloudflare Workers static assets. It shares its look with [depressed](https://github.com/shwwwna/depressed): `src/styles/tokens.css` and `base.css` are copied from there unchanged, and the sky photo is the same.
 
@@ -22,6 +22,7 @@ npm run icons      # regenerate public/icons and the favicons
 |---|---|
 | The page and its questions | `src/pages/index.astro` |
 | Saving, history, backup | `src/scripts/journal.js` |
+| Habit list and tracker | `src/scripts/habits.js` |
 | Top bar, fixed sky, footer, dark-mode toggle | `src/layouts/Base.astro` |
 | Styles | `src/styles/site.css` (on top of `tokens.css` and `base.css`) |
 | Offline | `src/sw.template.js`, filled in by the integration in `astro.config.mjs` after each build |

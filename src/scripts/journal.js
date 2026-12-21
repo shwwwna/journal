@@ -1,5 +1,6 @@
 // The journal: one entry per day, saved in this browser's localStorage under KEY.
 // Changing KEY or the field ids in F would hide entries people already wrote.
+import { HKEY, loadHabits } from './habits.js';
 {
 const $=i=>document.getElementById(i);
 const M=['mPray','thanks1','thanks2','thanks3','word','vWhen','vDo','neighbor','task','first','start','well'];
@@ -45,16 +46,17 @@ function go(d){
  $('dlabel').textContent=d===t?'Today, '+nice(d):nice(d);
  $('today').hidden=d===t;
  fill();side();progress();status('');
+ document.dispatchEvent(new CustomEvent('journal:date',{detail:d}));
 }
 let part='m';
 function tab(which){
- if(which!=='h')part=which;
- const m=which==='m',e=which==='e',h=which==='h';
- $('tm').setAttribute('aria-selected',m);$('te').setAttribute('aria-selected',e);$('th').setAttribute('aria-selected',h);
- $('pm').hidden=!m;$('pe').hidden=!e;$('past').hidden=!h;$('form').hidden=h;
- document.querySelector('.sky').dataset.mode=e?'e':(h?part:'m');
- $('htitle').textContent=h?'Past entries':m?'Morning':'Evening';
- $('hlead').textContent=h?'Your days, kept on this device.':m?'Begin with your morning prayers.':'Begin with your evening prayers.';
+ if(which==='m'||which==='e')part=which;
+ const m=which==='m',e=which==='e',h=which==='h',b=which==='b';
+ $('tm').setAttribute('aria-selected',m);$('te').setAttribute('aria-selected',e);$('tb').setAttribute('aria-selected',b);$('th').setAttribute('aria-selected',h);
+ $('pm').hidden=!m;$('pe').hidden=!e;$('past').hidden=!h;$('habits').hidden=!b;$('form').hidden=h||b;
+ document.querySelector('.sky').dataset.mode=e?'e':(m?'m':part);
+ $('htitle').textContent=h?'Past entries':b?'Habits':m?'Morning':'Evening';
+ $('hlead').textContent=h?'Your days, kept on this device.':b?'Small faithful steps, day by day.':m?'Begin with your morning prayers.':'Begin with your evening prayers.';
  progress();
 }
 function progress(){
@@ -93,14 +95,15 @@ $('pick').addEventListener('change',e=>{if(e.target.value)go(e.target.value)});
 $('tm').addEventListener('click',()=>tab('m'));
 $('te').addEventListener('click',()=>tab('e'));
 $('th').addEventListener('click',()=>tab('h'));
-document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const ids=['tm','te','th'],i=ids.findIndex(x=>$(x).getAttribute('aria-selected')==='true'),n=ids[(i+(e.key==='ArrowRight'?1:2))%3];$(n).click();$(n).focus()});
+$('tb').addEventListener('click',()=>tab('b'));
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const ids=['tm','te','tb','th'],i=ids.findIndex(x=>$(x).getAttribute('aria-selected')==='true'),n=ids[(i+(e.key==='ArrowRight'?1:3))%4];$(n).click();$(n).focus()});
 const jump=e=>{const b=e.target.closest('[data-d]');if(!b)return;go(b.dataset.d);tab(part);scrollTo({top:0,behavior:'smooth'})};
 $('days').addEventListener('click',jump);
 $('hist').addEventListener('click',jump);
 $('search').addEventListener('input',side);
 $('copy').addEventListener('click',()=>{save();const t=asText();if(!t){status('Nothing to copy yet');return}navigator.clipboard.writeText(t).then(()=>status('All entries copied')).catch(()=>status('Copy was blocked by the browser'))});
-$('backup').addEventListener('click',()=>{save();const b=new Blob([JSON.stringify(entries,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='journal-backup-'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);status('Backup downloaded')});
-$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
+$('backup').addEventListener('click',()=>{save();const b=new Blob([JSON.stringify({...entries,_habits:loadHabits()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='journal-backup-'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);status('Backup downloaded')});
+$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits&&typeof o._habits==='object'){const h=loadHabits();for(const k in o._habits){const v=o._habits[k];if(v&&typeof v==='object'){h[k]=Object.assign(h[k]||{},...Object.keys(v).filter(x=>v[x]===true).map(x=>({[x]:true})))}}try{localStorage.setItem(HKEY,JSON.stringify(h))}catch(e){}document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 

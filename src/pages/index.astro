@@ -17,6 +17,7 @@ import Base from '../layouts/Base.astro';
   <div class="tabs" role="tablist" aria-label="View">
    <button role="tab" id="tm" type="button" aria-selected="true" aria-controls="pm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 5v3M5.6 9.6l2 2M18.4 9.6l-2 2"/></svg>Morning</button>
    <button role="tab" id="te" type="button" aria-selected="false" aria-controls="pe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>Evening</button>
+   <button role="tab" id="tb" type="button" aria-selected="false" aria-controls="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8M4 20h4"/></svg>Habits</button>
    <button role="tab" id="th" type="button" aria-selected="false" aria-controls="past"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Past</button>
   </div>
 
@@ -105,6 +106,16 @@ import Base from '../layouts/Base.astro';
   </form>
   <p class="notice" id="status" role="status"></p>
 
+  <section class="habits" id="habits" role="tabpanel" aria-labelledby="tb" hidden>
+   <div class="habits__seg" id="hseg" role="group" aria-label="How often"></div>
+   <div class="habits__head">
+    <p class="habits__period" id="hperiod"></p>
+    <p class="habits__count" id="hcount"></p>
+    <div class="habits__bar" id="hbar" aria-hidden="true"><i></i></div>
+   </div>
+   <div id="hbody"></div>
+  </section>
+
   <div class="past" id="past" role="tabpanel" aria-labelledby="th" hidden>
   <section class="week" aria-labelledby="wk">
    <h2 id="wk">Last two weeks</h2>
@@ -133,5 +144,6 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <script>
+  import '../scripts/habits.js';
   import '../scripts/journal.js';
 </script>
