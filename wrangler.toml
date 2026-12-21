@@ -1,11 +1,19 @@
-# Serves the static Astro build. Deploy with `npm run deploy`.
+# Serves the static Astro build, plus the sign-in and sync API in src/worker.js. Deploy with `npm run deploy`.
 name = "journal"
+main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 not_found_handling = "single-page-application"
 
 [[routes]]
 pattern = "journal.bysnstudio.com"
 custom_domain = true
+
+# Accounts and synced journals. Create with: npx wrangler kv namespace create JOURNAL
+[[kv_namespaces]]
+binding = "JOURNAL"
+id = "02ffbfec98d2458ca0121d6abe92fa09"

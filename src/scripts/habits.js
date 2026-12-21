@@ -42,7 +42,7 @@ export function loadHabits() { try { return JSON.parse(localStorage.getItem(HKEY
 const $ = i => document.getElementById(i);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let ticks = loadHabits(), per = 'd', day = null;
-const keep = () => { try { localStorage.setItem(HKEY, JSON.stringify(ticks)); } catch {} };
+const keep = () => { try { localStorage.setItem(HKEY, JSON.stringify(ticks)); localStorage.setItem('orthodox-journal-habits-t', String(Date.now())); document.dispatchEvent(new Event('journal:saved')); } catch {} };
 
 function render() {
  if (!day) return;

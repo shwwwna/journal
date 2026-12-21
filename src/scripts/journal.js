@@ -20,7 +20,7 @@ let entries={};
 try{entries=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let cur=ds(new Date()),timer=null,dirty=false;
 let st;const status=t=>{$('status').textContent=t;clearTimeout(st);if(t&&t!=='Saving…')st=setTimeout(()=>{$('status').textContent=''},1800)};
-const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(entries))}catch(e){status('Could not save. This browser may be blocking storage.')}};
+const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(entries));document.dispatchEvent(new Event('journal:saved'))}catch(e){status('Could not save. This browser may be blocking storage.')}};
 
 function fill(){
  const o=entries[cur]||{};
@@ -56,7 +56,7 @@ function tab(which){
  $('pm').hidden=!m;$('pe').hidden=!e;$('past').hidden=!h;$('habits').hidden=!b;$('form').hidden=h||b;
  document.querySelector('.sky').dataset.mode=e?'e':(m?'m':part);
  $('htitle').textContent=h?'Past entries':b?'Habits':m?'Morning':'Evening';
- $('hlead').textContent=h?'Your days, kept on this device.':b?'Small faithful steps, day by day.':m?'Begin with your morning prayers.':'Begin with your evening prayers.';
+ $('hlead').textContent=h?'Your days, all in one place.':b?'Small faithful steps, day by day.':m?'Begin with your morning prayers.':'Begin with your evening prayers.';
  progress();
 }
 function progress(){
@@ -76,7 +76,7 @@ function side(){
  $('total').textContent=all.length;
  const q=$('search').value.trim().toLowerCase();
  const hits=all.filter(k=>!q||F.some(f=>typeof entries[k][f]==='string'&&entries[k][f].toLowerCase().includes(q)));
- $('hist').innerHTML=hits.length?hits.slice(0,100).map(k=>{const o=entries[k];const snip=[o.thanks1,o.word,o.exam,o.mercy,o.task].find(Boolean)||'';return '<li><button type="button" data-d="'+k+'"><strong>'+esc(short(k))+'</strong><span>'+esc(snip)+'</span></button></li>'}).join(''):'<li class="empty">'+(q?'No entries match.':'Your entries will appear here.')+'</li>';
+ $('hist').innerHTML=hits.length?hits.slice(0,100).map(k=>{const o=entries[k];const snip=[o.thanks1,o.word,o.exam,o.mercy,o.task].find(Boolean)||'';return '<li><button type="button" data-d="'+k+'"><strong>'+esc(short(k))+'</strong><span>'+esc(snip)+'</span></button></li>'}).join(''):'<li class="empty">'+(q?'No entries match.':'Nothing written yet. Fill in Morning or Evening and the day shows up here.')+'</li>';
 }
 function rows(){
  return Object.keys(entries).filter(k=>filled(entries[k],F)).sort().reverse().map(k=>{const r={Date:k};for(const f of F){const v=entries[k][f];if(v)r[LBL[f]+(f.startsWith('thanks')?' '+f.slice(-1):'')]=v===true?'Yes':v}return r});
@@ -103,8 +103,9 @@ $('hist').addEventListener('click',jump);
 $('search').addEventListener('input',side);
 $('copy').addEventListener('click',()=>{save();const t=asText();if(!t){status('Nothing to copy yet');return}navigator.clipboard.writeText(t).then(()=>status('All entries copied')).catch(()=>status('Copy was blocked by the browser'))});
 $('backup').addEventListener('click',()=>{save();const b=new Blob([JSON.stringify({...entries,_habits:loadHabits()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='journal-backup-'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);status('Backup downloaded')});
-$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits&&typeof o._habits==='object'){const h=loadHabits();for(const k in o._habits){const v=o._habits[k];if(v&&typeof v==='object'){h[k]=Object.assign(h[k]||{},...Object.keys(v).filter(x=>v[x]===true).map(x=>({[x]:true})))}}try{localStorage.setItem(HKEY,JSON.stringify(h))}catch(e){}document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
+$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits&&typeof o._habits==='object'){const h=loadHabits();for(const k in o._habits){const v=o._habits[k];if(v&&typeof v==='object'){h[k]=Object.assign(h[k]||{},...Object.keys(v).filter(x=>v[x]===true).map(x=>({[x]:true})))}}try{localStorage.setItem(HKEY,JSON.stringify(h));localStorage.setItem('orthodox-journal-habits-t',String(Date.now()))}catch(e){}document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
 addEventListener('pagehide',save);
+document.addEventListener('journal:synced',()=>{try{entries=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}if(!dirty&&!timer)fill();side();progress()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 

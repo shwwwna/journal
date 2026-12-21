@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Daily journal" description="A private daily journal for an Orthodox Christian rule of life: thanksgiving, a word for the day, one virtue, a neighbour to serve and your priorities in the morning; examination and entrusting in the evening. Saved only on your device.">
+<Base title="Daily journal" description="A private daily journal for an Orthodox Christian rule of life: thanksgiving, a word for the day, one virtue, a neighbour to serve and your priorities in the morning; examination and entrusting in the evening. Saved on your device, with optional sync.">
   <Fragment slot="head">
    <div class="datenav">
     <button class="btn btn--plain" id="prev" type="button" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -24,6 +24,7 @@ import Base from '../layouts/Base.astro';
   <form id="form" autocomplete="off">
    <ol class="plan" id="pm" role="tabpanel" aria-labelledby="tm">
     <li class="pray">
+     <p class="pray__link"><a href="https://pray.bysnstudio.com" target="_blank" rel="noopener">Read the morning prayers</a></p>
      <label class="switch"><input type="checkbox" id="mPray"> Morning prayers said</label>
     </li>
     <li class="part">
@@ -32,36 +33,36 @@ import Base from '../layouts/Base.astro';
      <p class="part__prompt">Three specific things I thank God for.</p>
      <input class="field" type="text" id="thanks1" placeholder="A good night’s sleep" aria-label="First thing">
      <input class="field" type="text" id="thanks2" placeholder="My sister’s phone call" aria-label="Second thing">
-     <input class="field" type="text" id="thanks3" placeholder="Liturgy on Sunday" aria-label="Third thing">
+     <input class="field" type="text" id="thanks3" placeholder="A client who said yes to the redesign" aria-label="Third thing">
     </li>
     <li class="part">
      <p class="step__count" aria-hidden="true">II</p>
      <h2>Word for the day</h2>
      <p class="part__prompt">One line from today’s reading or the saint of the day.</p>
-     <textarea class="field" id="word" rows="2" placeholder="Rejoice always, pray without ceasing, give thanks in all circumstances. 1 Thess 5:16–18" aria-label="Word for the day"></textarea>
+     <textarea class="field" id="word" rows="2" placeholder="Rejoice always, pray without ceasing. 1 Thess 5:16–17" aria-label="Word for the day"></textarea>
     </li>
     <li class="part">
      <p class="step__count" aria-hidden="true">III</p>
      <h2>Virtue</h2>
      <p class="part__prompt">Make it concrete: a moment and a response.</p>
      <label class="sub" for="vWhen">When</label>
-     <input class="field" type="text" id="vWhen" placeholder="I feel irritated in a meeting">
+     <input class="field" type="text" id="vWhen" placeholder="I feel irritated by a client's late-night email">
      <label class="sub" for="vDo">I will</label>
-     <input class="field" type="text" id="vDo" placeholder="pause and pray the Jesus Prayer once">
+     <input class="field" type="text" id="vDo" placeholder="pause and pray the Jesus Prayer once before replying">
     </li>
     <li class="part">
      <p class="step__count" aria-hidden="true">IV</p>
      <h2>Neighbour</h2>
      <p class="part__prompt">Who will I pray for or serve today?</p>
-     <input class="field" type="text" id="neighbor" placeholder="Call Grandmother; pray for a coworker who is ill" aria-label="Neighbour">
+     <input class="field" type="text" id="neighbor" placeholder="Visit an elderly parishioner; pray for the sick on my list" aria-label="Neighbour">
     </li>
     <li class="part">
      <p class="step__count" aria-hidden="true">V</p>
      <h2>Priorities</h2>
      <label class="sub" for="task">Most important task</label>
-     <input class="field" type="text" id="task">
+     <input class="field" type="text" id="task" placeholder="Finish chapter 3 of the ML course and its exercises">
      <div class="pair">
-      <div><label class="sub" for="first">First action</label><input class="field" type="text" id="first"></div>
+      <div><label class="sub" for="first">First action</label><input class="field" type="text" id="first" placeholder="Read the attention paper and take notes"></div>
       <div><label class="sub" for="start">Start time</label><input class="field" type="time" id="start"></div>
      </div>
     </li>
@@ -75,31 +76,32 @@ import Base from '../layouts/Base.astro';
 
    <ol class="plan" id="pe" role="tabpanel" aria-labelledby="te" hidden>
     <li class="pray">
+     <p class="pray__link"><a href="https://pray.bysnstudio.com" target="_blank" rel="noopener">Read the evening prayers</a></p>
      <label class="switch"><input type="checkbox" id="ePray"> Evening prayers said</label>
     </li>
     <li class="part">
      <p class="step__count" aria-hidden="true">I</p>
      <h2>Thanksgiving</h2>
      <p class="part__prompt">Where did I see God’s mercy today?</p>
-     <textarea class="field" id="mercy" rows="2" aria-label="Where I saw God's mercy"></textarea>
+     <textarea class="field" id="mercy" rows="2" placeholder="A client replied warmly to the proposal" aria-label="Where I saw God's mercy"></textarea>
     </li>
     <li class="part">
      <p class="step__count" aria-hidden="true">II</p>
      <h2>Progress</h2>
      <p class="part__prompt">What meaningful work did I do?</p>
-     <textarea class="field" id="progress" rows="2" aria-label="Progress"></textarea>
+     <textarea class="field" id="progress" rows="2" placeholder="Finished the homepage mockups; sent the invoice" aria-label="Progress"></textarea>
     </li>
     <li class="part">
      <p class="step__count" aria-hidden="true">III</p>
      <h2>Examination</h2>
      <p class="part__prompt">Where did I fall short, and what will I make right? Keep it brief, then let it go.</p>
-     <textarea class="field" id="exam" rows="3" aria-label="Examination"></textarea>
+     <textarea class="field" id="exam" rows="3" placeholder="I rushed a client call and skipped the follow-up. I will send it first thing." aria-label="Examination"></textarea>
     </li>
     <li class="part">
      <p class="step__count" aria-hidden="true">IV</p>
      <h2>Entrusting</h2>
      <p class="part__prompt">What burden do I give to God tonight?</p>
-     <textarea class="field" id="entrust" rows="2" aria-label="Entrusting"></textarea>
+     <textarea class="field" id="entrust" rows="2" placeholder="The launch date that is out of my hands" aria-label="Entrusting"></textarea>
      <blockquote class="verse"><p>Lord Jesus Christ, Son of God, have mercy on me, a sinner. Glory to God for all things. Amen.</p></blockquote>
     </li>
    </ol>
@@ -131,8 +133,25 @@ import Base from '../layouts/Base.astro';
    <h2 id="ph">Search</h2>
    <input class="field" type="search" id="search" placeholder="Search your entries" aria-label="Search your entries">
    <ul class="items" id="hist"></ul>
+   <h2 class="keep">Sync across devices</h2>
+   <form class="acct" id="acct-form">
+    <div id="acct-out">
+     <p class="notice">Sign in with the same username and password on each device and your entries and habits follow you. Without an account, everything stays in this browser only.</p>
+     <input class="field" id="acct-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username" aria-label="Username" required>
+     <input class="field" id="acct-pw" type="password" autocomplete="current-password" placeholder="Password (8+ characters)" aria-label="Password" minlength="8" required>
+     <div class="actions">
+      <button class="btn" id="acct-login" type="submit">Sign in</button>
+      <button class="btn" id="acct-signup" type="submit">Create account</button>
+     </div>
+    </div>
+    <div id="acct-in" hidden>
+     <p class="notice">Signed in as <b id="acct-name"></b>. Entries sync to this account.</p>
+     <div class="actions"><button class="btn" id="acct-logout" type="button">Sign out</button></div>
+    </div>
+    <p class="notice" id="acct-msg" aria-live="polite"></p>
+   </form>
    <h2 class="keep">Keep it safe</h2>
-   <p class="notice">What you write is saved only in this browser on this device and is never sent anywhere. Download a backup now and then, and restore it to move your journal to another device.</p>
+   <p class="notice">Download a backup now and then. You can restore it on any device.</p>
    <div class="actions">
     <button class="btn" id="copy" type="button">Copy all</button>
     <button class="btn" id="backup" type="button">Download backup</button>
@@ -146,4 +165,5 @@ import Base from '../layouts/Base.astro';
 <script>
   import '../scripts/habits.js';
   import '../scripts/journal.js';
+  import '../scripts/sync.js';
 </script>

@@ -1,8 +1,8 @@
 # journal.bysnstudio.com
 
-A private daily journal for an Orthodox Christian rule of life. The morning page covers thanksgiving, a word for the day, one virtue, a neighbour to serve, priorities and well-being. The evening page covers thanksgiving, progress, examination and entrusting, closing with the Jesus Prayer. It has a habit tracker (daily, weekly, monthly, quarterly and yearly checklists). It also shows the last two weeks at a glance and has searchable past entries, backup and restore. No accounts, no analytics, works offline after the first visit.
+A private daily journal for an Orthodox Christian rule of life. The morning page covers thanksgiving, a word for the day, one virtue, a neighbour to serve, priorities and well-being. The evening page covers thanksgiving, progress, examination and entrusting, closing with the Jesus Prayer. It has a habit tracker (daily, weekly, monthly, quarterly and yearly checklists). It also shows the last two weeks at a glance and has searchable past entries, backup and restore. An optional account syncs entries and habits across devices. No analytics, works offline after the first visit.
 
-Entries are kept only in the browser's `localStorage` (key `orthodox-journal-v1`), one object per day keyed `YYYY-MM-DD`. Nothing is sent anywhere. Habit ticks are kept under `orthodox-journal-habits-v1`, keyed by period (`2026-12-21`, `2026-W52`, `2026-12`, `2026-Q4`, `2026`); backups include them under `_habits`. Don't rename those keys or the field ids in `src/scripts/journal.js`, or people's existing entries will disappear from view.
+Entries are kept only in the browser's `localStorage` (key `orthodox-journal-v1`), one object per day keyed `YYYY-MM-DD`. Without an account nothing is sent anywhere. Habit ticks are kept under `orthodox-journal-habits-v1`, keyed by period (`2026-12-21`, `2026-W52`, `2026-12`, `2026-Q4`, `2026`); backups include them under `_habits`. Don't rename those keys or the field ids in `src/scripts/journal.js`, or people's existing entries will disappear from view.
 
 Built with Astro (static output), served by Cloudflare Workers static assets. It shares its look with [depressed](https://github.com/shwwwna/depressed): `src/styles/tokens.css` and `base.css` are copied from there unchanged, and the sky photo is the same.
 
@@ -26,10 +26,13 @@ npm run icons      # regenerate public/icons and the favicons
 | Top bar, fixed sky, footer, dark-mode toggle | `src/layouts/Base.astro` |
 | Styles | `src/styles/site.css` (on top of `tokens.css` and `base.css`) |
 | Offline | `src/sw.template.js`, filled in by the integration in `astro.config.mjs` after each build |
+| Accounts and sync API (`/api/*`) | `src/worker.js` (server), `src/scripts/sync.js` (browser) |
 | Security headers | `public/_headers` |
 
 ## Deploy
 
 Pushing to `main` deploys through `.github/workflows/deploy.yml`, which needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with Workers Scripts edit permission on the account) and `CLOUDFLARE_ACCOUNT_ID`. To deploy by hand: `npm run deploy`.
+
+Sync stores accounts (PBKDF2-hashed passwords), sessions and each person's journal in the KV namespace bound as `JOURNAL`. Once per account: `npx wrangler kv namespace create JOURNAL`, then put the printed id in `wrangler.toml`. When both devices change the same day, the newer edit wins. For habits, the newer whole set wins.
 
 `wrangler.toml` binds the custom domain `journal.bysnstudio.com`, on the same Cloudflare account as verses and depressed.
