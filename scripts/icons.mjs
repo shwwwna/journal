@@ -1,9 +1,10 @@
 // Renders the app icons and favicons into public/. Run: `npm run icons`.
-// The mark: a setting sun over a ridge, drawn like the depressed icon but in sunset colours.
+// The mark: one sun on the horizon, split down the middle: sunrise on the left, sunset on the right.
 import sharp from 'sharp';
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const TOP = '#3b4670', MID = '#a5698d', LOW = '#f19a6b', GLOW = '#ffc79a', SUN = '#fff0d8', RIDGE = '#2b2f4d';
+const DAWN = { top: '#7fa6cc', mid: '#e9b7b4', low: '#ffd59a', glow: '#fff1c4', sun: '#fffaf0', ridge: '#3d4a6b' };
+const DUSK = { top: '#3b4670', mid: '#a5698d', low: '#f19a6b', glow: '#ffc79a', sun: '#fff0d8', ridge: '#2b2f4d' };
 const out = new URL('../public/icons/', import.meta.url);
 await mkdir(out, { recursive: true });
 
@@ -12,17 +13,23 @@ const mark = (s, pad = 0, round = !pad) => {
   const inner = s - pad * 2, cx = s / 2, u = inner / 512;
   const y = (v) => pad + v * u, x = (v) => pad + v * u;
   const ridge = `M0 ${y(372)}C${x(92)} ${y(331)} ${x(154)} ${y(336)} ${x(230)} ${y(364)}S${x(384)} ${y(326)} ${s} ${y(357)}V${s}H0z`;
+  const half = (id, c) => `
+    <linearGradient id="sky-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.top}"/><stop offset="0.4" stop-color="${c.mid}"/><stop offset="0.66" stop-color="${c.low}"/></linearGradient>
+    <radialGradient id="glow-${id}" cx="${cx}" cy="${y(350)}" r="${215 * u}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c.glow}" stop-opacity="0.75"/><stop offset="1" stop-color="${c.glow}" stop-opacity="0"/></radialGradient>`;
+  const scene = (id, c) => `
+    <g clip-path="url(#${id})">
+      <rect width="${s}" height="${s}" fill="url(#sky-${id})"/>
+      <rect width="${s}" height="${s}" fill="url(#glow-${id})"/>
+      <circle cx="${cx}" cy="${y(350)}" r="${102.4 * u}" fill="${c.sun}"/>
+      <path d="${ridge}" fill="${c.ridge}"/>
+    </g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" width="${s}" height="${s}">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TOP}"/><stop offset="0.4" stop-color="${MID}"/><stop offset="0.66" stop-color="${LOW}"/></linearGradient>
-    <radialGradient id="glow" cx="${cx}" cy="${y(350)}" r="${215 * u}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${GLOW}" stop-opacity="0.75"/><stop offset="1" stop-color="${GLOW}" stop-opacity="0"/></radialGradient>
+  <defs>${half('dawn', DAWN)}${half('dusk', DUSK)}
+    <clipPath id="dawn"><rect width="${cx}" height="${s}"/></clipPath>
+    <clipPath id="dusk"><rect x="${cx}" width="${cx}" height="${s}"/></clipPath>
     ${round ? `<clipPath id="c"><rect width="${s}" height="${s}" rx="${s * 0.22}"/></clipPath>` : ''}
   </defs>
-  <g${round ? ' clip-path="url(#c)"' : ''}>
-    <rect width="${s}" height="${s}" fill="url(#sky)"/>
-    <rect width="${s}" height="${s}" fill="url(#glow)"/>
-    <circle cx="${cx}" cy="${y(350)}" r="${102.4 * u}" fill="${SUN}"/>
-    <path d="${ridge}" fill="${RIDGE}"/>
+  <g${round ? ' clip-path="url(#c)"' : ''}>${scene('dawn', DAWN)}${scene('dusk', DUSK)}
   </g>
 </svg>`;
 };

@@ -1,13 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4670"/><stop offset="0.4" stop-color="#a5698d"/><stop offset="0.66" stop-color="#f19a6b"/></linearGradient>
-    <radialGradient id="glow" cx="256" cy="350" r="215" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc79a" stop-opacity="0.75"/><stop offset="1" stop-color="#ffc79a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sky-dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa6cc"/><stop offset="0.4" stop-color="#e9b7b4"/><stop offset="0.66" stop-color="#ffd59a"/></linearGradient>
+    <radialGradient id="glow-dawn" cx="256" cy="350" r="215" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff1c4" stop-opacity="0.75"/><stop offset="1" stop-color="#fff1c4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sky-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4670"/><stop offset="0.4" stop-color="#a5698d"/><stop offset="0.66" stop-color="#f19a6b"/></linearGradient>
+    <radialGradient id="glow-dusk" cx="256" cy="350" r="215" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc79a" stop-opacity="0.75"/><stop offset="1" stop-color="#ffc79a" stop-opacity="0"/></radialGradient>
+    <clipPath id="dawn"><rect width="256" height="512"/></clipPath>
+    <clipPath id="dusk"><rect x="256" width="256" height="512"/></clipPath>
     <clipPath id="c"><rect width="512" height="512" rx="112.64"/></clipPath>
   </defs>
   <g clip-path="url(#c)">
-    <rect width="512" height="512" fill="url(#sky)"/>
-    <rect width="512" height="512" fill="url(#glow)"/>
-    <circle cx="256" cy="350" r="102.4" fill="#fff0d8"/>
-    <path d="M0 372C92 331 154 336 230 364S384 326 512 357V512H0z" fill="#2b2f4d"/>
+    <g clip-path="url(#dawn)">
+      <rect width="512" height="512" fill="url(#sky-dawn)"/>
+      <rect width="512" height="512" fill="url(#glow-dawn)"/>
+      <circle cx="256" cy="350" r="102.4" fill="#fffaf0"/>
+      <path d="M0 372C92 331 154 336 230 364S384 326 512 357V512H0z" fill="#3d4a6b"/>
+    </g>
+    <g clip-path="url(#dusk)">
+      <rect width="512" height="512" fill="url(#sky-dusk)"/>
+      <rect width="512" height="512" fill="url(#glow-dusk)"/>
+      <circle cx="256" cy="350" r="102.4" fill="#fff0d8"/>
+      <path d="M0 372C92 331 154 336 230 364S384 326 512 357V512H0z" fill="#2b2f4d"/>
+    </g>
   </g>
 </svg>
