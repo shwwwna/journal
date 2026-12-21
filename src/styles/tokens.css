@@ -26,7 +26,7 @@
   --text-4xl: 2.488rem; --text-5xl: 2.986rem;
   --panel-top: var(--color-paper); --panel-bottom: var(--color-paper-2);
   /* the sky photo at the top of every page: hazed lighter by day so dark text reads on it, dimmed in dark mode */
-  --sky-wash: oklch(98% 0.01 82 / 0.42); --sky-side: oklch(98% 0.01 82 / 0.4);
+  --sky-wash: oklch(98% 0.01 82 / 0.2); --sky-side: oklch(98% 0.01 82 / 0.55);
 }
 /* ribbon: two-in-the-morning, taken when the device asks for dark (unless the toggle chose light)
    or when the toggle chose dark. The two blocks below must stay identical. */
@@ -42,7 +42,7 @@
     --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.07);
     --color-error: oklch(72% 0.15 27);
     --panel-top: var(--color-paper-3); --panel-bottom: var(--color-paper-2);
-    --sky-wash: oklch(13% 0.03 265 / 0.62); --sky-side: oklch(13% 0.03 265 / 0.3);
+    --sky-wash: oklch(13% 0.03 265 / 0.38); --sky-side: oklch(13% 0.03 265 / 0.6);
   }
 }
 :root[data-theme="dark"] {
@@ -56,5 +56,5 @@
   --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.07);
   --color-error: oklch(72% 0.15 27);
   --panel-top: var(--color-paper-3); --panel-bottom: var(--color-paper-2);
-  --sky-wash: oklch(13% 0.03 265 / 0.62); --sky-side: oklch(13% 0.03 265 / 0.3);
+  --sky-wash: oklch(13% 0.03 265 / 0.38); --sky-side: oklch(13% 0.03 265 / 0.6);
 }
