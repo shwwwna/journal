@@ -1,6 +1,6 @@
 // The journal: one entry per day, saved in this browser's localStorage under KEY.
 // Changing KEY or the field ids in F would hide entries people already wrote.
-import { HKEY, loadHabits } from './habits.js';
+import * as habits from './habit-store.js';
 {
 const $=i=>document.getElementById(i);
 const M=['mPray','thanks1','thanks2','thanks3','word','vWhen','vDo','neighbor','task','first','start','well'];
@@ -54,7 +54,7 @@ function tab(which){
  const m=which==='m',e=which==='e',h=which==='h',b=which==='b';
  $('tm').setAttribute('aria-selected',m);$('te').setAttribute('aria-selected',e);$('tb').setAttribute('aria-selected',b);$('th').setAttribute('aria-selected',h);
  $('pm').hidden=!m;$('pe').hidden=!e;$('past').hidden=!h;$('habits').hidden=!b;$('form').hidden=h||b;
- document.querySelector('.sky').dataset.mode=e?'e':(m?'m':part);
+ document.querySelector('.sky').dataset.mode=h?'h':b?'b':e?'e':'m';
  $('htitle').textContent=h?'Past entries':b?'Habits':m?'Morning':'Evening';
  $('hlead').textContent=h?'Your days, all in one place.':b?'Small faithful steps, day by day.':m?'Begin with your morning prayers.':'Begin with your evening prayers.';
  progress();
@@ -102,8 +102,8 @@ $('days').addEventListener('click',jump);
 $('hist').addEventListener('click',jump);
 $('search').addEventListener('input',side);
 $('copy').addEventListener('click',()=>{save();const t=asText();if(!t){status('Nothing to copy yet');return}navigator.clipboard.writeText(t).then(()=>status('All entries copied')).catch(()=>status('Copy was blocked by the browser'))});
-$('backup').addEventListener('click',()=>{save();const b=new Blob([JSON.stringify({...entries,_habits:loadHabits()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='journal-backup-'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);status('Backup downloaded')});
-$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits&&typeof o._habits==='object'){const h=loadHabits();for(const k in o._habits){const v=o._habits[k];if(v&&typeof v==='object'){h[k]=Object.assign(h[k]||{},...Object.keys(v).filter(x=>v[x]===true).map(x=>({[x]:true})))}}try{localStorage.setItem(HKEY,JSON.stringify(h));localStorage.setItem('orthodox-journal-habits-t',String(Date.now()))}catch(e){}document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
+$('backup').addEventListener('click',()=>{save();const b=new Blob([JSON.stringify({...entries,_habits2:habits.load()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='journal-backup-'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);status('Backup downloaded')});
+$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits2||o._habits){/* _habits2: this version's habits; _habits: ticks from older backups, added where this device has none */let h=habits.load();if(o._habits2)h=habits.merge(h,habits.clean(o._habits2));if(o._habits)h=habits.absorbOld(h,o._habits,1);habits.save(h);document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
 addEventListener('pagehide',save);
 document.addEventListener('journal:synced',()=>{try{entries=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}if(!dirty&&!timer)fill();side();progress()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});

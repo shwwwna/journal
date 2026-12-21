@@ -1,5 +1,6 @@
 // Account and sync API, served under /api/*. Every other path falls through to the static build.
-// KV keys: user:<name> -> { salt, hash }, sess:<token> -> name (expires), data:<name> -> { entries, habits, ht }.
+// KV keys: user:<name> -> { salt, hash }, sess:<token> -> name (expires), data:<name> -> { entries, h2, habits, ht }.
+import { clean, merge as mergeHabits } from './scripts/habit-store.js';
 const ITER = 100000; // the most PBKDF2 iterations Workers allow
 const SESSION_TTL = 60 * 60 * 24 * 365;
 const enc = new TextEncoder();
@@ -25,7 +26,8 @@ async function who(req, env) {
   return /^[0-9a-f]{64}$/.test(t) ? env.JOURNAL.get('sess:' + t) : null;
 }
 
-// Entries: newest edit of each day wins. Habits: the newer whole set wins.
+// Entries: newest edit of each day wins. Habits (h2): newest change to each habit and each tick wins.
+// habits/ht: the old one-piece habit set, still kept for pages on the old version until they update; the newer set wins.
 function merge(a, b) {
   const entries = { ...(a.entries || {}) };
   for (const [d, o] of Object.entries(b.entries || {})) {
@@ -33,7 +35,7 @@ function merge(a, b) {
     if (!entries[d] || (entries[d].t || 0) < (o.t || 0)) entries[d] = o;
   }
   const newer = (b.ht || 0) > (a.ht || 0);
-  return { entries, habits: (newer ? b.habits : a.habits) || {}, ht: Math.max(a.ht || 0, b.ht || 0) };
+  return { entries, h2: mergeHabits(clean(a.h2), clean(b.h2)), habits: (newer ? b.habits : a.habits) || {}, ht: Math.max(a.ht || 0, b.ht || 0) };
 }
 
 export default {

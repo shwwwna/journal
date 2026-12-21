@@ -1,8 +1,8 @@
 # journal.bysnstudio.com
 
-A private daily journal for an Orthodox Christian rule of life. The morning page covers thanksgiving, a word for the day, one virtue, a neighbour to serve, priorities and well-being. The evening page covers thanksgiving, progress, examination and entrusting, closing with the Jesus Prayer. It has a habit tracker (daily, weekly, monthly, quarterly and yearly checklists). It also shows the last two weeks at a glance and has searchable past entries, backup and restore. An optional account syncs entries and habits across devices. No analytics, works offline after the first visit.
+A private daily journal for an Orthodox Christian rule of life. The morning page covers thanksgiving, a word for the day, one virtue, a neighbour to serve, priorities and well-being. The evening page covers thanksgiving, progress, examination and entrusting, closing with the Jesus Prayer. It has a habit tracker (daily, weekly, monthly, quarterly and yearly checklists) whose list you can edit, with set weekdays, counts, skips, a history of the last few weeks, and links to the journal's prayer checkboxes. It also shows the last two weeks at a glance and has searchable past entries, backup and restore. An optional account syncs entries and habits across devices. No analytics, works offline after the first visit.
 
-Entries are kept only in the browser's `localStorage` (key `orthodox-journal-v1`), one object per day keyed `YYYY-MM-DD`. Without an account nothing is sent anywhere. Habit ticks are kept under `orthodox-journal-habits-v1`, keyed by period (`2026-12-21`, `2026-W52`, `2026-12`, `2026-Q4`, `2026`); backups include them under `_habits`. Don't rename those keys or the field ids in `src/scripts/journal.js`, or people's existing entries will disappear from view.
+Entries are kept only in the browser's `localStorage` (key `orthodox-journal-v1`), one object per day keyed `YYYY-MM-DD`. Without an account nothing is sent anywhere. Habits (the list and the ticks) are kept under `orthodox-journal-habits-v2`; `src/scripts/habit-store.js` describes the format. Ticks are keyed by period (`2026-12-21`, `2026-W52`, `2026-12`, `2026-Q4`, `2026`) and habit id, and an id never changes once made. Backups include habits under `_habits2`. The first version's `orthodox-journal-habits-v1` (and `_habits` in older backups) is still read once, to carry old ticks over. Don't rename those keys or the field ids in `src/scripts/journal.js`, or people's existing entries will disappear from view.
 
 Built with Astro (static output), served by Cloudflare Workers static assets. It shares its look with [depressed](https://github.com/shwwwna/depressed): `src/styles/tokens.css` and `base.css` are copied from there unchanged, and the sky photo is the same.
 
@@ -22,7 +22,8 @@ npm run icons      # regenerate public/icons and the favicons
 |---|---|
 | The page and its questions | `src/pages/index.astro` |
 | Saving, history, backup | `src/scripts/journal.js` |
-| Habit list and tracker | `src/scripts/habits.js` |
+| Habits tab | `src/scripts/habits.js` |
+| Habit data, built-in list, merging (page and server) | `src/scripts/habit-store.js` |
 | Top bar, fixed sky, footer, dark-mode toggle | `src/layouts/Base.astro` |
 | Styles | `src/styles/site.css` (on top of `tokens.css` and `base.css`) |
 | Offline | `src/sw.template.js`, filled in by the integration in `astro.config.mjs` after each build |
@@ -33,6 +34,6 @@ npm run icons      # regenerate public/icons and the favicons
 
 Pushing to `main` deploys through `.github/workflows/deploy.yml`, which needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with Workers Scripts edit permission on the account) and `CLOUDFLARE_ACCOUNT_ID`. To deploy by hand: `npm run deploy`.
 
-Sync stores accounts (PBKDF2-hashed passwords), sessions and each person's journal in the KV namespace bound as `JOURNAL`. Once per account: `npx wrangler kv namespace create JOURNAL`, then put the printed id in `wrangler.toml`. When both devices change the same day, the newer edit wins. For habits, the newer whole set wins.
+Sync stores accounts (PBKDF2-hashed passwords), sessions and each person's journal in the KV namespace bound as `JOURNAL`. Once per account: `npx wrangler kv namespace create JOURNAL`, then put the printed id in `wrangler.toml`. When both devices change the same day, the newer edit wins. Habits merge one tick and one habit at a time, so ticks made on two devices both survive. Pages still on the first version sync habits as one set (`habits`, `ht`); the server keeps that alongside, and newer pages fold it in.
 
 `wrangler.toml` binds the custom domain `journal.bysnstudio.com`, on the same Cloudflare account as verses and depressed.

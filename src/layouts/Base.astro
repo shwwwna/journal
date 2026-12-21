@@ -8,6 +8,9 @@ import { Picture } from 'astro:assets';
 // Evening: pastel sunset sky, pexels.com/photo/1069480.
 import sunrisePhoto from '../assets/sky-sunrise.jpg';
 import sunsetPhoto from '../assets/sky-sunset.jpg';
+// Habits: sunlit forest trail, unsplash.com/photos/k79MtOSivNs. Past: misty forest, unsplash.com/photos/BFJgf6sRmw8 (Unsplash licence: free to use).
+import trailPhoto from '../assets/forest-trail.jpg';
+import leavesPhoto from '../assets/forest-leaves.jpg';
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
@@ -59,6 +62,8 @@ const canonical = new URL(Astro.url.pathname, site).href;
       <div class="sky" data-mode="m">
         <Picture src={sunrisePhoto} formats={['avif']} fallbackFormat="webp" widths={[960, 1600, 2400]} sizes="100vw" alt="" loading="eager" fetchpriority="high" class="sky__photo sky__photo--am" />
         <Picture src={sunsetPhoto} formats={['avif']} fallbackFormat="webp" widths={[960, 1600, 2400]} sizes="100vw" alt="" loading="lazy" class="sky__photo sky__photo--pm" />
+        <Picture src={trailPhoto} formats={['avif']} fallbackFormat="webp" widths={[960, 1600, 1920]} sizes="100vw" alt="" loading="lazy" class="sky__photo sky__photo--trail" />
+        <Picture src={leavesPhoto} formats={['avif']} fallbackFormat="webp" widths={[960, 1600, 2400]} sizes="100vw" alt="" loading="lazy" class="sky__photo sky__photo--leaves" />
         <div class="wrap head">
           <slot name="head" />
         </div>

@@ -111,12 +111,41 @@ import Base from '../layouts/Base.astro';
   <section class="habits" id="habits" role="tabpanel" aria-labelledby="tb" hidden>
    <div class="habits__seg" id="hseg" role="group" aria-label="How often"></div>
    <div class="habits__head">
-    <p class="habits__period" id="hperiod"></p>
+    <div class="habits__top">
+     <p class="habits__period" id="hperiod"></p>
+     <div class="habits__tools" id="htools" role="group" aria-label="Show">
+      <button type="button" data-v="history">History</button>
+      <button type="button" data-v="edit">Edit</button>
+     </div>
+    </div>
     <p class="habits__count" id="hcount"></p>
     <div class="habits__bar" id="hbar" aria-hidden="true"><i></i></div>
+    <p class="habits__done" id="hdone" role="status" hidden></p>
    </div>
    <div id="hbody"></div>
   </section>
+
+  <dialog class="sheet" id="hedit" aria-labelledby="hedit-title">
+   <form method="dialog" class="sheet__form">
+    <h2 id="hedit-title">Edit habit</h2>
+    <label class="sub" for="he-text">Habit</label>
+    <input class="field" id="he-text" required maxlength="200" autocomplete="off">
+    <div class="sheet__pair">
+     <div><label class="sub" for="he-p">How often</label><select class="field" id="he-p"></select></div>
+     <div><label class="sub" for="he-n" id="he-n-l">Times a day</label><input class="field" id="he-n" type="number" min="1" max="99" inputmode="numeric"></div>
+    </div>
+    <label class="sub" for="he-g">Group</label>
+    <input class="field" id="he-g" list="he-groups" maxlength="80" placeholder="None" autocomplete="off">
+    <datalist id="he-groups"></datalist>
+    <fieldset class="sheet__days" id="he-days-f"><legend class="sub">On these days</legend><div class="chips" id="he-days"></div></fieldset>
+    <div id="he-link-f"><label class="sub" for="he-link">Tick it from the journal</label><select class="field" id="he-link"></select></div>
+    <div class="sheet__actions">
+     <button class="btn btn--plain sheet__del" type="button" id="he-del">Delete</button>
+     <button class="btn" type="submit" value="cancel" formnovalidate>Cancel</button>
+     <button class="btn btn--primary" type="submit" value="save">Save</button>
+    </div>
+   </form>
+  </dialog>
 
   <div class="past" id="past" role="tabpanel" aria-labelledby="th" hidden>
   <section class="week" aria-labelledby="wk">

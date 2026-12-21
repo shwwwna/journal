@@ -1,7 +1,7 @@
 // Optional account so the journal follows you across devices. Everything still saves to
 // localStorage first; when signed in, local and server copies are merged by /api/sync.
-import { HKEY } from './habits.js';
-const KEY = 'orthodox-journal-v1', HT = 'orthodox-journal-habits-t', ACC = 'orthodox-journal-account';
+import * as habits from './habit-store.js';
+const KEY = 'orthodox-journal-v1', ACC = 'orthodox-journal-account';
 const $ = (i) => document.getElementById(i);
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -22,7 +22,7 @@ async function sync() {
     const res = await fetch('/api/sync', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + acc.token },
-      body: JSON.stringify({ entries: get(KEY, {}), habits: get(HKEY, {}), ht: get(HT, 0) }),
+      body: JSON.stringify({ entries: get(KEY, {}), h2: habits.load() }),
     });
     if (res.status === 401) { acc = null; localStorage.removeItem(ACC); show('You were signed out. Sign in again to keep syncing.'); return; }
     if (!res.ok) throw 0;
@@ -31,7 +31,12 @@ async function sync() {
     const local = get(KEY, {});
     for (const [d, e] of Object.entries(o.entries)) if (!local[d] || (local[d].t || 0) < (e.t || 0)) local[d] = e;
     put(KEY, local);
-    if ((o.ht || 0) > get(HT, 0)) { put(HKEY, o.habits); put(HT, o.ht); document.dispatchEvent(new Event('journal:habits-restored')); }
+    // Habits merge tick by tick. A device still on the old version sends its whole set as `habits` with time `ht`;
+    // fold in any such set newer than the last one seen here.
+    const mine = habits.load();
+    let h = habits.merge(mine, habits.clean(o.h2));
+    if ((o.ht || 0) > get(habits.LEGACY_SEEN, 0)) { h = habits.absorbOld(h, o.habits, o.ht); put(habits.LEGACY_SEEN, o.ht); again = true; } // send them back up
+    if (JSON.stringify(h) !== JSON.stringify(mine)) { habits.save(h); document.dispatchEvent(new Event('journal:habits-restored')); }
     document.dispatchEvent(new Event('journal:synced'));
     show('Synced ' + new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }));
   } catch {
