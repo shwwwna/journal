@@ -1,6 +1,6 @@
 // The Habits tab: tick habits off, look back over the last few weeks, and edit the list.
 // The data, its storage and its merging live in habit-store.js.
-import { load, save, PERIODS, LINKS, newId } from './habit-store.js';
+import { load, save, PERIODS, LINKS, newId, dayOf } from './habit-store.js';
 
 const JKEY = 'orthodox-journal-v1'; // the journal's entries, read so linked habits tick themselves
 const CLOSED = 'orthodox-journal-habits-closed'; // groups folded shut, as "period:group"
@@ -127,7 +127,7 @@ function row(id, it, st) {
 }
 
 function renderCheck() {
-  const k = periodKey(per, day), list = live(per), today = ds(new Date());
+  const k = periodKey(per, day), list = live(per), today = dayOf();
   const on = list.filter(([, it]) => isOn(it, day)), off = list.filter(([, it]) => !isOn(it, day));
   let all = 0, n = 0, skipped = 0, html = '';
   for (const [g, items] of grouped(on)) {
@@ -156,7 +156,7 @@ function firstKey(p) {
   return first;
 }
 function renderHistory() {
-  const N = SPAN[per], today = ds(new Date()), end = day > today ? today : day, nowKey = periodKey(per, today), first = firstKey(per);
+  const N = SPAN[per], today = dayOf(), end = day > today ? today : day, nowKey = periodKey(per, today), first = firstKey(per);
   const cols = []; for (let i = N - 1; i >= 0; i--) { const d = back(per, end, i); cols.push({ d, k: periodKey(per, d) }); }
   // The dots are a picture of the counts beside them, so screen readers get the counts only.
   const grid = (cells) => '<div class="hist__cells" style="--n:' + N + '" aria-hidden="true">' + cells + '</div>';
@@ -167,7 +167,7 @@ function renderHistory() {
       let h = 0, o = 0, sk = 0;
       const cells = cols.map((c) => {
         if (!isOn(it, c.d)) return '<i class="c-off"></i>';
-        if (!first || c.k < first || (it.c && c.k < periodKey(per, ds(new Date(it.c))))) return '<i class="c-before"></i>'; // before you began
+        if (!first || c.k < first || (it.c && c.k < periodKey(per, dayOf(it.c)))) return '<i class="c-before"></i>'; // before you began
         const st = state(id, it, c.k, c.d);
         if (st.done) { h++; o++; return '<i class="c-done"></i>'; }
         if (st.skip) { sk++; return '<i class="c-skip"></i>'; }

@@ -18,7 +18,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const filled=(o,keys)=>!!o&&keys.some(k=>o[k]);
 let entries={};
 try{entries=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-let cur=ds(new Date()),timer=null,dirty=false;
+let cur=habits.dayOf(),timer=null,dirty=false;
 let st;const status=t=>{$('status').textContent=t;clearTimeout(st);if(t&&t!=='Saving…')st=setTimeout(()=>{$('status').textContent=''},1800)};
 const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(entries));document.dispatchEvent(new Event('journal:saved'))}catch(e){status('Could not save. This browser may be blocking storage.')}};
 
@@ -42,7 +42,7 @@ function save(){
 function go(d){
  save();cur=d;
  $('pick').value=d;
- const t=ds(new Date());
+ const t=habits.dayOf();
  $('dlabel').textContent=d===t?'Today, '+nice(d):nice(d);
  $('today').hidden=view==='h'||d===t;
  fill();side();progress();status('');
@@ -51,7 +51,7 @@ function go(d){
 // Three views: the journal (j), habits (b) and past entries (h). The journal shows the
 // morning or the evening page, picked by the time of day until you choose the other.
 const HASH={j:'',b:'#habits',h:'#past'};
-const slotNow=()=>new Date().getHours()<15?'m':'e';
+const slotNow=()=>{const h=new Date().getHours();return h>=habits.DAY_STARTS&&h<15?'m':'e'};
 let view='j',part=slotNow(),slot=part,day=cur,hiddenAt=0;
 const fromHash=()=>Object.keys(HASH).find(v=>HASH[v]===location.hash);
 function render(){
@@ -61,7 +61,7 @@ function render(){
  $('tj').dataset.part=part;
  $('parts').hidden=!j;$('form').hidden=!j;$('pm').hidden=!m;$('pe').hidden=m;$('habits').hidden=!b;$('past').hidden=!h;
  // Past entries aren't about one day, so the date controls step aside.
- document.querySelector('.datenav').hidden=h;$('dlabel').hidden=h;$('today').hidden=h||cur===ds(new Date());
+ document.querySelector('.datenav').hidden=h;$('dlabel').hidden=h;$('today').hidden=h||cur===habits.dayOf();
  document.querySelector('.sky').dataset.mode=h?'h':b?'b':part;
  $('htitle').textContent=h?'Past entries':b?'Habits':m?'Morning':'Evening';
  $('hlead').textContent=h?'Your days, all in one place.':b?'Small faithful steps, day by day.':m?'Begin with your morning prayers.':'Begin with your evening prayers.';
@@ -78,7 +78,7 @@ function open(v){
 }
 // A new morning, evening or day: follow it, unless you're reading another date or in the middle of typing.
 function follow(away){
- const t=ds(new Date()),s=slotNow();
+ const t=habits.dayOf(),s=slotNow();
  if(t===day&&s===slot)return;
  const a=document.activeElement,typing=!!a&&a.matches('input,textarea,select');
  if(document.querySelector('dialog[open]')||(typing&&!away))return;
@@ -96,7 +96,7 @@ function progress(){
  document.querySelectorAll('#'+(part==='m'?'pm':'pe')+' .part').forEach((li,i)=>li.classList.toggle('done',groups[i].some(k=>o[k])));
 }
 function side(){
- const t=ds(new Date());
+ const t=habits.dayOf();
  const days=[];for(let i=13;i>=0;i--)days.push(shift(t,-i));
  $('days').innerHTML=days.map(d=>{const o=entries[d];return '<button type="button" data-d="'+d+'" class="'+(d===cur?'on':'')+'" aria-label="'+esc(nice(d))+'">'+parse(d).toLocaleDateString(undefined,{weekday:'narrow'})+' '+parse(d).getDate()+'<span class="dots"><i class="'+(filled(o,M)?'f':'')+'"></i><i class="e '+(filled(o,E)?'f':'')+'"></i></span></button>'}).join('');
  let s=0,d=t;
@@ -121,7 +121,7 @@ $('form').addEventListener('change',()=>{if(dirty)save()});
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('prev').addEventListener('click',()=>go(shift(cur,-1)));
 $('next').addEventListener('click',()=>go(shift(cur,1)));
-$('today').addEventListener('click',()=>go(ds(new Date())));
+$('today').addEventListener('click',()=>go(habits.dayOf()));
 $('pick').addEventListener('change',e=>{if(e.target.value)go(e.target.value)});
 $('tm').addEventListener('click',()=>{part='m';open('j')});
 $('te').addEventListener('click',()=>{part='e';open('j')});

@@ -54,6 +54,15 @@ export function defaults() {
       }
   return items;
 }
+// A day runs until 4 in the morning, so writing after midnight still belongs to the evening before.
+export const DAY_STARTS = 4;
+// The journal's date (YYYY-MM-DD) for a moment in time.
+export function dayOf(t = Date.now()) {
+  const d = new Date(t);
+  if (d.getHours() < DAY_STARTS) d.setDate(d.getDate() - 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
 export const newId = () => 'h-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // ---- checking and merging (also run on the server, so never trust the shape) ----
