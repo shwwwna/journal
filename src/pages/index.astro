@@ -14,15 +14,19 @@ import Base from '../layouts/Base.astro';
    <button class="today" id="today" type="button">Back to today</button>
   </Fragment>
   <div class="wrap flow">
-  <div class="tabs" role="tablist" aria-label="View">
-   <button role="tab" id="tm" type="button" aria-selected="true" aria-controls="pm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 5v3M5.6 9.6l2 2M18.4 9.6l-2 2"/></svg>Morning</button>
-   <button role="tab" id="te" type="button" aria-selected="false" aria-controls="pe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>Evening</button>
-   <button role="tab" id="tb" type="button" aria-selected="false" aria-controls="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8M4 20h4"/></svg>Habits</button>
-   <button role="tab" id="th" type="button" aria-selected="false" aria-controls="past"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Past</button>
+  <nav class="tabs" role="tablist" aria-label="View">
+   <button role="tab" id="tj" type="button" aria-selected="true" aria-controls="form"><svg class="am" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 5v3M5.6 9.6l2 2M18.4 9.6l-2 2"/></svg><svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>Journal</button>
+   <button role="tab" id="tb" type="button" aria-selected="false" tabindex="-1" aria-controls="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8M4 20h4"/></svg>Habits</button>
+   <button role="tab" id="th" type="button" aria-selected="false" tabindex="-1" aria-controls="past"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Past</button>
+  </nav>
+
+  <div class="seg" id="parts" role="group" aria-label="Part of the day">
+   <button type="button" id="tm" aria-pressed="true">Morning</button>
+   <button type="button" id="te" aria-pressed="false">Evening</button>
   </div>
 
-  <form id="form" autocomplete="off">
-   <ol class="plan" id="pm" role="tabpanel" aria-labelledby="tm">
+  <form id="form" role="tabpanel" aria-labelledby="tj" autocomplete="off">
+   <ol class="plan" id="pm" aria-label="Morning">
     <li class="pray">
      <p class="pray__link"><a href="https://pray.bysnstudio.com" target="_blank" rel="noopener">Read the morning prayers</a></p>
      <label class="switch"><input type="checkbox" id="mPray"> Morning prayers said</label>
@@ -74,7 +78,7 @@ import Base from '../layouts/Base.astro';
     </li>
    </ol>
 
-   <ol class="plan" id="pe" role="tabpanel" aria-labelledby="te" hidden>
+   <ol class="plan" id="pe" aria-label="Evening" hidden>
     <li class="pray">
      <p class="pray__link"><a href="https://pray.bysnstudio.com" target="_blank" rel="noopener">Read the evening prayers</a></p>
      <label class="switch"><input type="checkbox" id="ePray"> Evening prayers said</label>

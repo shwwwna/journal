@@ -44,20 +44,51 @@ function go(d){
  $('pick').value=d;
  const t=ds(new Date());
  $('dlabel').textContent=d===t?'Today, '+nice(d):nice(d);
- $('today').hidden=d===t;
+ $('today').hidden=view==='h'||d===t;
  fill();side();progress();status('');
  document.dispatchEvent(new CustomEvent('journal:date',{detail:d}));
 }
-let part='m';
-function tab(which){
- if(which==='m'||which==='e')part=which;
- const m=which==='m',e=which==='e',h=which==='h',b=which==='b';
- $('tm').setAttribute('aria-selected',m);$('te').setAttribute('aria-selected',e);$('tb').setAttribute('aria-selected',b);$('th').setAttribute('aria-selected',h);
- $('pm').hidden=!m;$('pe').hidden=!e;$('past').hidden=!h;$('habits').hidden=!b;$('form').hidden=h||b;
- document.querySelector('.sky').dataset.mode=h?'h':b?'b':e?'e':'m';
+// Three views: the journal (j), habits (b) and past entries (h). The journal shows the
+// morning or the evening page, picked by the time of day until you choose the other.
+const HASH={j:'',b:'#habits',h:'#past'};
+const slotNow=()=>new Date().getHours()<15?'m':'e';
+let view='j',part=slotNow(),slot=part,day=cur,hiddenAt=0;
+const fromHash=()=>Object.keys(HASH).find(v=>HASH[v]===location.hash);
+function render(){
+ const j=view==='j',b=view==='b',h=view==='h',m=part==='m';
+ for(const[id,v]of[['tj','j'],['tb','b'],['th','h']]){$(id).setAttribute('aria-selected',view===v);$(id).tabIndex=view===v?0:-1}
+ $('tm').setAttribute('aria-pressed',m);$('te').setAttribute('aria-pressed',!m);
+ $('tj').dataset.part=part;
+ $('parts').hidden=!j;$('form').hidden=!j;$('pm').hidden=!m;$('pe').hidden=m;$('habits').hidden=!b;$('past').hidden=!h;
+ // Past entries aren't about one day, so the date controls step aside.
+ document.querySelector('.datenav').hidden=h;$('dlabel').hidden=h;$('today').hidden=h||cur===ds(new Date());
+ document.querySelector('.sky').dataset.mode=h?'h':b?'b':part;
  $('htitle').textContent=h?'Past entries':b?'Habits':m?'Morning':'Evening';
  $('hlead').textContent=h?'Your days, all in one place.':b?'Small faithful steps, day by day.':m?'Begin with your morning prayers.':'Begin with your evening prayers.';
  progress();
+}
+// Opens a view. Each change of view is a history entry, so the Back button works.
+function open(v){
+ const changed=v!==view;
+ if(changed)history.pushState(null,'',HASH[v]||location.pathname+location.search);
+ view=v;render();
+ // Start the new view at its top if the last one was scrolled further down.
+ const top=document.querySelector('.flow').offsetTop;
+ if(changed&&scrollY>top)scrollTo(0,top);
+}
+// A new morning, evening or day: follow it, unless you're reading another date or in the middle of typing.
+function follow(away){
+ const t=ds(new Date()),s=slotNow();
+ if(t===day&&s===slot)return;
+ const a=document.activeElement,typing=!!a&&a.matches('input,textarea,select');
+ if(document.querySelector('dialog[open]')||(typing&&!away))return;
+ const onToday=cur===day;
+ day=t;slot=s;
+ if(!onToday)return;
+ if(typing)a.blur();
+ part=s;
+ if(cur!==t)go(t);
+ render();
 }
 function progress(){
  const o=collect(),keys=part==='m'?M.slice(1):E.slice(1);
@@ -92,12 +123,13 @@ $('prev').addEventListener('click',()=>go(shift(cur,-1)));
 $('next').addEventListener('click',()=>go(shift(cur,1)));
 $('today').addEventListener('click',()=>go(ds(new Date())));
 $('pick').addEventListener('change',e=>{if(e.target.value)go(e.target.value)});
-$('tm').addEventListener('click',()=>tab('m'));
-$('te').addEventListener('click',()=>tab('e'));
-$('th').addEventListener('click',()=>tab('h'));
-$('tb').addEventListener('click',()=>tab('b'));
-document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const ids=['tm','te','tb','th'],i=ids.findIndex(x=>$(x).getAttribute('aria-selected')==='true'),n=ids[(i+(e.key==='ArrowRight'?1:3))%4];$(n).click();$(n).focus()});
-const jump=e=>{const b=e.target.closest('[data-d]');if(!b)return;go(b.dataset.d);tab(part);scrollTo({top:0,behavior:'smooth'})};
+$('tm').addEventListener('click',()=>{part='m';open('j')});
+$('te').addEventListener('click',()=>{part='e';open('j')});
+// Tapping the tab you're already on goes back to the top.
+for(const[id,v]of[['tj','j'],['tb','b'],['th','h']])$(id).addEventListener('click',()=>{if(view===v)scrollTo({top:0,behavior:'smooth'});else open(v)});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const ids=['tj','tb','th'],i=ids.findIndex(x=>$(x).getAttribute('aria-selected')==='true'),n=ids[(i+(e.key==='ArrowRight'?1:2))%3];$(n).click();$(n).focus()});
+addEventListener('popstate',()=>{const v=fromHash();if(v){view=v;render()}});
+const jump=e=>{const b=e.target.closest('[data-d]');if(!b)return;go(b.dataset.d);open('j');scrollTo({top:0,behavior:'smooth'})};
 $('days').addEventListener('click',jump);
 $('hist').addEventListener('click',jump);
 $('search').addEventListener('input',side);
@@ -106,10 +138,11 @@ $('backup').addEventListener('click',()=>{save();const b=new Blob([JSON.stringif
 $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits2||o._habits){/* _habits2: this version's habits; _habits: ticks from older backups, added where this device has none */let h=habits.load();if(o._habits2)h=habits.merge(h,habits.clean(o._habits2));if(o._habits)h=habits.absorbOld(h,o._habits,1);habits.save(h);document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
 addEventListener('pagehide',save);
 document.addEventListener('journal:synced',()=>{try{entries=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}if(!dirty&&!timer)fill();side();progress()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save()}else follow(Date.now()-hiddenAt>18e5)});
+setInterval(()=>follow(false),60000);
 
-
-tab(new Date().getHours()<15?'m':'e');
+view=fromHash()||'j';
 go(cur);
+render();
 try{navigator.storage?.persist?.()}catch(e){}
 }
