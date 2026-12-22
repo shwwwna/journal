@@ -26,6 +26,17 @@ const canonical = new URL(Astro.url.pathname, site).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content="noindex" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Journal" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site}/og.jpg`} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Journal, a daily journal and habit tracker. The evening page in a desktop window, with the morning page and a habit checklist on two phones, over a sunrise-to-dusk gradient." />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f9f6f1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#060b14" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

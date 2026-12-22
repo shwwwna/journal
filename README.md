@@ -14,6 +14,7 @@ npm run dev        # http://localhost:4321
 npm run build      # writes dist/, including dist/sw.js
 npm run preview    # serve the build (the service worker is skipped on localhost)
 npm run icons      # regenerate public/icons and the favicons
+npm run og         # regenerate public/og.jpg, the link-preview image, from real screens (needs Chrome)
 ```
 
 ## Where things are

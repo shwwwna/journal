@@ -52,6 +52,8 @@ function back(p, s, i) {
 }
 
 let s = load(), per = 'd', day = null, view = 'check', journal = null, editing = null, ours = false;
+const gone = new Set(); // habits deleted since the edit list was opened: still shown there, with Undo
+const drafts = {}; // half-typed new habits, as "period:group", kept when the list is redrawn
 let closed = new Set(); try { closed = new Set(JSON.parse(localStorage.getItem(CLOSED)) || []); } catch {}
 const entries = () => { if (!journal) { try { journal = JSON.parse(localStorage.getItem(JKEY)) || {}; } catch { journal = {}; } } return journal; };
 const wrote = (o) => !!o && Object.entries(o).some(([k, v]) => k !== 'd' && typeof v === 'string' && v.trim());
@@ -73,8 +75,8 @@ function setJournal(field, on) {
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-// Habits of one period, in order, without deleted ones.
-const live = (p) => Object.entries(s.items).filter(([, it]) => !it.del && it.p === p).sort((a, b) => a[1].o - b[1].o || (a[0] < b[0] ? -1 : 1));
+// Habits of one period, in order, without deleted ones (or with the ones in `also`).
+const live = (p, also) => Object.entries(s.items).filter(([id, it]) => (!it.del || also?.has(id)) && it.p === p).sort((a, b) => a[1].o - b[1].o || (a[0] < b[0] ? -1 : 1));
 // [[group, [[id, item]…]]…], ungrouped first, then groups in the order of their first habit.
 function grouped(list) {
   const m = new Map();
@@ -186,21 +188,59 @@ function renderHistory() {
   $('hbar').hidden = true; $('hdone').hidden = true;
 }
 
+// One habit in the edit list: its wording is a text box, saved as you type.
+function editRow(id, it, first, last) {
+  const name = esc(it.text);
+  if (it.del) return '<li class="habit habit--gone" data-h="' + id + '"><span class="habit__text">Deleted “' + name + '”</span><button type="button" class="habit__opt" data-act="undo" aria-label="Undo deleting ' + name + '">Undo</button></li>';
+  const btn = (act, label, d, off) => '<button type="button" class="habit__move" data-act="' + act + '" data-label="' + label + '" aria-label="' + label + ': ' + name + '"' + (off ? ' disabled' : '') + '>' + icon(d) + '</button>';
+  // The wrapper repeats the text invisibly, so the box grows with it in every browser.
+  return '<li class="habit--edit" data-h="' + id + '"><div class="habit__grow" data-v="' + name + '"><textarea rows="1" maxlength="200" enterkeyhint="done" data-act="text" aria-label="Habit">' + name + '</textarea></div>'
+    + '<div class="habit__acts">' + (meta(it) || '<small></small>')
+    + '<button type="button" class="habit__opt" data-act="edit" data-label="Options" aria-label="Options: ' + name + '">Options</button>'
+    + btn('up', 'Move up', 'M12 19V5M6 11l6-6 6 6', first) + btn('down', 'Move down', 'M12 5v14M6 13l6 6 6-6', last)
+    + btn('del', 'Delete', 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13') + '</div></li>';
+}
 function renderEdit() {
-  const list = live(per);
+  const groups = grouped(live(per, gone)), noun = PERIODS[per].toLowerCase() + ' habit';
+  if (!groups.length) groups.push(['', []]);
   let html = '';
-  for (const [g, items] of grouped(list)) {
-    const rows = items.map(([id, it], i) =>
-      '<li class="habit habit--edit" data-h="' + id + '"><button type="button" class="habit__open" data-act="edit"><span class="habit__text"><span class="habit__name">' + esc(it.text) + '</span>' + meta(it) + '</span>' + icon('M4 20h4L19 9l-4-4L4 16zM14 6l4 4') + '<span class="visually-hidden">Edit</span></button>'
-      + '<button type="button" class="habit__move" data-act="up" aria-label="Move up: ' + esc(it.text) + '"' + (i ? '' : ' disabled') + '>' + icon('M12 19V5M6 11l6-6 6 6') + '</button>'
-      + '<button type="button" class="habit__move" data-act="down" aria-label="Move down: ' + esc(it.text) + '"' + (i < items.length - 1 ? '' : ' disabled') + '>' + icon('M12 5v14M6 13l6 6 6-6') + '</button></li>').join('');
-    html += groupWrap(g, '<ul class="habits__list">' + rows + '</ul>', '');
+  for (const [g, items] of groups) {
+    const ids = items.filter(([, it]) => !it.del).map(([id]) => id);
+    const rows = items.map(([id, it]) => editRow(id, it, id === ids[0], id === ids.at(-1))).join('');
+    const label = g ? 'Add to ' + g : 'Add a ' + noun;
+    html += groupWrap(g, '<ul class="habits__list">' + rows + '</ul><div class="habits__quick"><input class="field" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" data-act="quick" data-group="' + esc(g) + '" value="' + esc(drafts[per + ':' + g] || '') + '" placeholder="' + esc(label) + '" aria-label="' + esc(label) + '"><button type="button" class="habit__opt" data-act="quickadd" aria-label="' + esc(label) + '">Add</button></div>', '');
   }
-  if (!list.length) html = '<p class="habits__empty">No ' + PERIODS[per].toLowerCase() + ' habits yet.</p>';
-  $('hbody').innerHTML = html + '<button type="button" class="btn habits__add" data-act="add">' + icon('M12 5v14M5 12h14') + 'Add a ' + PERIODS[per].toLowerCase() + ' habit</button>';
+  $('hbody').innerHTML = html + '<button type="button" class="btn habits__add" data-act="add">' + icon('M12 5v14M5 12h14') + 'New ' + noun + ' with options</button>';
   $('hperiod').textContent = PERIODS[per] + ' habits';
-  $('hcount').textContent = 'Press a habit to change or delete it. Changes save as you go.';
+  $('hcount').textContent = 'Type over a habit to reword it. Changes save as you go.';
   $('hbar').hidden = true; $('hdone').hidden = true;
+}
+function reword(id, value) {
+  const text = value.replace(/\s+/g, ' ').trim().slice(0, 200), it = s.items[id];
+  if (!text || !it || text === it.text) return;
+  s.items[id] = { ...it, text, t: Date.now() };
+  keep();
+}
+function remove(id) {
+  s.items[id] = { ...s.items[id], del: true, t: Date.now() };
+  gone.add(id); keep(); render();
+}
+function undo(id) {
+  const { del, ...it } = s.items[id];
+  s.items[id] = { ...it, t: Math.max(Date.now(), it.t + 1) };
+  gone.delete(id); keep(); render();
+}
+const lastOrder = () => Math.max(-1, ...Object.values(s.items).map((x) => x.o));
+function quickAdd(box) {
+  const g = box.dataset.group, text = box.value.replace(/\s+/g, ' ').trim();
+  if (text) {
+    const t = Date.now();
+    s.items[newId()] = { text, p: per, g, o: lastOrder() + 1, t, c: t };
+    delete drafts[per + ':' + g];
+    keep(); render();
+  }
+  // Stay in the box, ready for the next one.
+  [...$('hbody').querySelectorAll('[data-act="quick"]')].find((x) => x.dataset.group === g)?.focus();
 }
 
 function render() {
@@ -213,9 +253,12 @@ function render() {
   document.querySelectorAll('#htools button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view));
   if (keepFocus) {
     const r = $('hbody').querySelector('[data-h="' + keepFocus[0] + '"]');
-    (r?.querySelector('[data-act="' + keepFocus[1] + '"]:not(:disabled)') || r?.querySelector('button:not(:disabled), input:not(:disabled)'))?.focus();
+    (r?.querySelector('[data-act="' + keepFocus[1] + '"]:not(:disabled)') || r?.querySelector('button:not(:disabled), input:not(:disabled), textarea'))?.focus();
   }
 }
+
+// Redraw for a change made elsewhere (a sync, the journal), but never under someone typing in the list.
+const refresh = () => { if (!$('hbody').contains(document.activeElement) || !document.activeElement.matches('[data-act="text"], [data-act="quick"]')) render(); };
 
 // Reorder within a group, then renumber the period so the order is exact.
 function move(id, by) {
@@ -258,8 +301,7 @@ dlg.addEventListener('close', () => {
   const p = $('he-p').value, g = $('he-g').value.trim().slice(0, 80), prev = editing && s.items[editing];
   const n = Math.min(99, Math.max(1, Math.floor(Number($('he-n').value)) || 1));
   const days = [...$('he-days').querySelectorAll('input:checked')].map((c) => Number(c.value)).sort();
-  const last = Math.max(-1, ...Object.values(s.items).map((x) => x.o));
-  const it = { text: text.slice(0, 200), p, g, o: prev && prev.p === p && prev.g === g ? prev.o : last + 1, t: Date.now() };
+  const it = { text: text.slice(0, 200), p, g, o: prev && prev.p === p && prev.g === g ? prev.o : lastOrder() + 1, t: Date.now() };
   if (prev?.c || !prev) it.c = prev?.c || it.t;
   if (p === 'd' && days.length && days.length < 7) it.days = days;
   if (n > 1) it.n = n;
@@ -268,27 +310,49 @@ dlg.addEventListener('close', () => {
   per = p; keep(); render();
 });
 $('he-del').addEventListener('click', () => {
-  const it = s.items[editing];
-  if (!it || !confirm('Delete “' + it.text + '”? It comes off every list, here and on your other devices.')) return;
-  s.items[editing] = { ...it, del: true, t: Date.now() };
-  dlg.close(); keep(); render();
+  dlg.close();
+  if (s.items[editing]) remove(editing);
 });
 
 // ---- events ----
 $('hseg').innerHTML = Object.entries(PERIODS).map(([p, n]) => '<button type="button" data-p="' + p + '">' + n + '</button>').join('');
-$('hseg').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) { per = b.dataset.p; render(); } });
-$('htools').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { view = view === b.dataset.v ? 'check' : b.dataset.v; render(); } });
+$('hseg').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) { per = b.dataset.p; gone.clear(); render(); } });
+$('htools').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { view = view === b.dataset.v ? 'check' : b.dataset.v; gone.clear(); render(); } });
 $('hbody').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const act = b.dataset.act;
   if (act === 'add') return openSheet(null);
+  if (act === 'quickadd') return quickAdd(b.parentElement.querySelector('input'));
   const id = b.closest('[data-h]')?.dataset.h, it = s.items[id]; if (!it) return;
   const k = periodKey(per, day), v = s.ticks[k]?.[id]?.v ?? null, n = typeof v === 'number' ? v : 0;
   if (act === 'edit') openSheet(id);
+  else if (act === 'del') remove(id);
+  else if (act === 'undo') undo(id);
   else if (act === 'up' || act === 'down') move(id, act === 'up' ? -1 : 1);
   else if (act === 'skip') setTick(k, id, v === 'skip' ? null : 'skip');
   else if (act === 'dec') setTick(k, id, n > 1 ? n - 1 : null);
   else if (act === 'inc') setTick(k, id, state(id, it, k, day).done ? null : n + 1);
+});
+$('hbody').addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.dataset.act === 'quick') drafts[per + ':' + el.dataset.group] = el.value;
+  if (el.dataset.act !== 'text') return;
+  const li = el.closest('[data-h]');
+  el.parentElement.dataset.v = el.value;
+  reword(li.dataset.h, el.value);
+  li.querySelectorAll('[data-label]').forEach((b) => b.setAttribute('aria-label', b.dataset.label + ': ' + s.items[li.dataset.h].text));
+});
+$('hbody').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const act = e.target.dataset.act;
+  if (act === 'text') { e.preventDefault(); e.target.blur(); }
+  else if (act === 'quick') { e.preventDefault(); quickAdd(e.target); }
+});
+// Leaving a box shows what was saved: tidied spaces, or the old wording if it was left empty.
+$('hbody').addEventListener('focusout', (e) => {
+  if (e.target.dataset.act !== 'text') return;
+  const it = s.items[e.target.closest('[data-h]').dataset.h];
+  if (it) e.target.value = e.target.parentElement.dataset.v = it.text;
 });
 $('hbody').addEventListener('change', (e) => {
   if (e.target.dataset.act !== 'tick') return;
@@ -304,6 +368,6 @@ $('hbody').addEventListener('toggle', (e) => {
   try { localStorage.setItem(CLOSED, JSON.stringify([...closed])); } catch {}
 }, true);
 document.addEventListener('journal:date', (e) => { day = e.detail; render(); });
-document.addEventListener('journal:saved', () => { if (!ours) { journal = null; render(); } });
-document.addEventListener('journal:synced', () => { journal = null; render(); });
-document.addEventListener('journal:habits-restored', () => { s = load(); render(); });
+document.addEventListener('journal:saved', () => { if (!ours) { journal = null; refresh(); } });
+document.addEventListener('journal:synced', () => { journal = null; refresh(); });
+document.addEventListener('journal:habits-restored', () => { s = load(); refresh(); });

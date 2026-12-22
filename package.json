@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "deploy": "astro build && wrangler deploy",
     "icons": "node scripts/icons.mjs",
+    "og": "astro build && node scripts/og.mjs",
     "astro": "astro"
   },
   "dependencies": {

@@ -29,7 +29,7 @@ function serviceWorker() {
         const urls = [];
         for (const f of files.sort()) {
           const rel = relative(root, f).split(sep).join('/');
-          if (rel === 'sw.js' || rel === '404.html' || rel === '_headers' || rel.endsWith('.woff')) continue; // .woff: only browsers without service workers need it
+          if (rel === 'sw.js' || rel === '404.html' || rel === '_headers' || rel === 'og.jpg' || rel.endsWith('.woff')) continue; // og.jpg: only link previews fetch it. .woff: only browsers without service workers need it
           hash.update(rel).update(await readFile(f));
           urls.push('/' + rel.replace(/(^|\/)index\.html$/, '$1'));
         }
