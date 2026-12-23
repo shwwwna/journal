@@ -1,6 +1,7 @@
 // The journal: one entry per day, saved in this browser's localStorage under KEY.
 // Changing KEY or the field ids in F would hide entries people already wrote.
 import * as habits from './habit-store.js';
+import {createPast,PARTS} from './past.js';
 {
 const $=i=>document.getElementById(i);
 const M=['mPray','thanks1','thanks2','thanks3','word','vWhen','vDo','neighbor','task','first','start','well'];
@@ -14,7 +15,6 @@ const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const shift=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ds(d)};
 const nice=s=>parse(s).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
 const short=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const filled=(o,keys)=>!!o&&keys.some(k=>o[k]);
 let entries={};
 try{entries=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -48,7 +48,7 @@ function go(d){
  fill();side();progress();status('');
  document.dispatchEvent(new CustomEvent('journal:date',{detail:d}));
 }
-// Three views: the journal (j), habits (b) and past entries (h). The journal shows the
+// Three views: the journal (j), habits (b) and past entries (h, drawn by past.js). The journal shows the
 // morning or the evening page, picked by the time of day until you choose the other.
 const HASH={j:'',b:'#habits',h:'#past'};
 const slotNow=()=>{const h=new Date().getHours();return h>=habits.DAY_STARTS&&h<15?'m':'e'};
@@ -64,13 +64,17 @@ function render(){
  document.querySelector('.datenav').hidden=h;$('dlabel').hidden=h;$('today').hidden=h||cur===habits.dayOf();
  document.querySelector('.sky').dataset.mode=h?'h':b?'b':part;
  $('htitle').textContent=h?'Past entries':b?'Habits':m?'Morning':'Evening';
- $('hlead').textContent=h?'Your days, all in one place.':b?'Small faithful steps, day by day.':m?'Begin with your morning prayers.':'Begin with your evening prayers.';
- progress();
+ $('hlead').textContent=b?'Small faithful steps, day by day.':m?'Begin with your morning prayers.':'Begin with your evening prayers.';
+ progress();side();
 }
-// Opens a view. Each change of view is a history entry, so the Back button works.
+// Opens a view. Each change of view is a history entry that remembers how far down you were, so the Back button returns you there.
 function open(v){
  const changed=v!==view;
- if(changed)history.pushState(null,'',HASH[v]||location.pathname+location.search);
+ if(changed){
+  // 'manual' for the entry being left only: otherwise the browser jumps to the #past or #habits element after we scroll.
+  history.scrollRestoration='manual';history.replaceState({y:scrollY},'');
+  history.pushState(null,'',HASH[v]||location.pathname+location.search);history.scrollRestoration='auto';
+ }
  view=v;render();
  // Start the new view at its top if the last one was scrolled further down.
  const top=document.querySelector('.flow').offsetTop;
@@ -80,6 +84,7 @@ function open(v){
 function follow(away){
  const t=habits.dayOf(),s=slotNow();
  if(t===day&&s===slot)return;
+ side();
  const a=document.activeElement,typing=!!a&&a.matches('input,textarea,select');
  if(document.querySelector('dialog[open]')||(typing&&!away))return;
  const onToday=cur===day;
@@ -91,24 +96,12 @@ function follow(away){
  render();
 }
 function progress(){
- const o=collect(),keys=part==='m'?M.slice(1):E.slice(1);
- const groups=part==='m'?[['thanks1','thanks2','thanks3'],['word'],['vWhen','vDo'],['neighbor'],['task','first','start'],['well']]:[['mercy'],['progress'],['exam'],['entrust']];
- document.querySelectorAll('#'+(part==='m'?'pm':'pe')+' .part').forEach((li,i)=>li.classList.toggle('done',groups[i].some(k=>o[k])));
+ const o=collect();
+ document.querySelectorAll('#'+(part==='m'?'pm':'pe')+' .part').forEach((li,i)=>li.classList.toggle('done',PARTS[part][i][1].some(k=>o[k])));
 }
-function side(){
- const t=habits.dayOf();
- const days=[];for(let i=13;i>=0;i--)days.push(shift(t,-i));
- $('days').innerHTML=days.map(d=>{const o=entries[d];return '<button type="button" data-d="'+d+'" class="'+(d===cur?'on':'')+'" aria-label="'+esc(nice(d))+'">'+parse(d).toLocaleDateString(undefined,{weekday:'narrow'})+' '+parse(d).getDate()+'<span class="dots"><i class="'+(filled(o,M)?'f':'')+'"></i><i class="e '+(filled(o,E)?'f':'')+'"></i></span></button>'}).join('');
- let s=0,d=t;
- if(!filled(entries[d],F))d=shift(d,-1);
- while(filled(entries[d],F)){s++;d=shift(d,-1)}
- $('streak').textContent=s;
- const all=Object.keys(entries).filter(k=>filled(entries[k],F)).sort().reverse();
- $('total').textContent=all.length;
- const q=$('search').value.trim().toLowerCase();
- const hits=all.filter(k=>!q||F.some(f=>typeof entries[k][f]==='string'&&entries[k][f].toLowerCase().includes(q)));
- $('hist').innerHTML=hits.length?hits.slice(0,100).map(k=>{const o=entries[k];const snip=[o.thanks1,o.word,o.exam,o.mercy,o.task].find(Boolean)||'';return '<li><button type="button" data-d="'+k+'"><strong>'+esc(short(k))+'</strong><span>'+esc(snip)+'</span></button></li>'}).join(''):'<li class="empty">'+(q?'No entries match.':'Nothing written yet. Fill in Morning or Evening and the day shows up here.')+'</li>';
-}
+const past=createPast({entries:()=>entries,write:(d,p)=>{part=p||(d===habits.dayOf()?slotNow():'m');go(d);open('j');scrollTo({top:0,behavior:'smooth'})}});
+// Past entries are only drawn while they're on screen.
+function side(){if(view==='h')past()}
 function rows(){
  return Object.keys(entries).filter(k=>filled(entries[k],F)).sort().reverse().map(k=>{const r={Date:k};for(const f of F){const v=entries[k][f];if(v)r[LBL[f]+(f.startsWith('thanks')?' '+f.slice(-1):'')]=v===true?'Yes':v}return r});
 }
@@ -128,11 +121,7 @@ $('te').addEventListener('click',()=>{part='e';open('j')});
 // Tapping the tab you're already on goes back to the top.
 for(const[id,v]of[['tj','j'],['tb','b'],['th','h']])$(id).addEventListener('click',()=>{if(view===v)scrollTo({top:0,behavior:'smooth'});else open(v)});
 document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const ids=['tj','tb','th'],i=ids.findIndex(x=>$(x).getAttribute('aria-selected')==='true'),n=ids[(i+(e.key==='ArrowRight'?1:2))%3];$(n).click();$(n).focus()});
-addEventListener('popstate',()=>{const v=fromHash();if(v){view=v;render()}});
-const jump=e=>{const b=e.target.closest('[data-d]');if(!b)return;go(b.dataset.d);open('j');scrollTo({top:0,behavior:'smooth'})};
-$('days').addEventListener('click',jump);
-$('hist').addEventListener('click',jump);
-$('search').addEventListener('input',side);
+addEventListener('popstate',e=>{const v=fromHash();if(!v)return;view=v;render();const y=e.state?.y;if(y>=0)scrollTo(0,y)});
 $('copy').addEventListener('click',()=>{save();const t=asText();if(!t){status('Nothing to copy yet');return}navigator.clipboard.writeText(t).then(()=>status('All entries copied')).catch(()=>status('Copy was blocked by the browser'))});
 $('backup').addEventListener('click',()=>{save();const b=new Blob([JSON.stringify({...entries,_habits2:habits.load()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='journal-backup-'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);status('Backup downloaded')});
 $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits2||o._habits){/* _habits2: this version's habits; _habits: ticks from older backups, added where this device has none */let h=habits.load();if(o._habits2)h=habits.merge(h,habits.clean(o._habits2));if(o._habits)h=habits.absorbOld(h,o._habits,1);habits.save(h);document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
