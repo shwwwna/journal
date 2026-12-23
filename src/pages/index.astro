@@ -152,20 +152,28 @@ import Base from '../layouts/Base.astro';
   </dialog>
 
   <div class="past" id="past" role="tabpanel" aria-labelledby="th" hidden>
-  <section class="week" aria-labelledby="wk">
-   <h2 id="wk">Last two weeks</h2>
-   <div class="days" id="days"></div>
-   <p class="notice legend"><i class="m"></i>Morning <i class="e"></i>Evening</p>
-   <div class="figures">
-    <div><b id="streak">0</b><span>day streak</span></div>
-    <div><b id="total">0</b><span>days journaled</span></div>
+  <input class="field past__search" type="search" id="search" placeholder="Search every entry" aria-label="Search every entry">
+
+  <section class="cal" id="cal" aria-label="Calendar">
+   <div class="cal__top">
+    <span class="cal__month"><select id="month" aria-label="Month"></select></span>
+    <button class="btn btn--plain" id="mprev" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="btn btn--plain" id="mnext" type="button" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
    </div>
+   <div class="cal__grid cal__week" id="wdays" aria-hidden="true"></div>
+   <div class="cal__grid" id="days"></div>
+   <p class="notice cal__key" aria-hidden="true"><span><i class="ring m"></i>Morning</span><span><i class="ring e"></i>Evening</span></p>
   </section>
 
-  <section class="entries" aria-labelledby="ph">
-   <h2 id="ph">Search</h2>
-   <input class="field" type="search" id="search" placeholder="Search your entries" aria-label="Search your entries">
-   <ul class="items" id="hist"></ul>
+  <section class="entries" aria-labelledby="pcount">
+   <div class="entries__top">
+    <h2 id="pcount" aria-live="polite"></h2>
+    <button class="pill" id="pall" type="button">Open all</button>
+   </div>
+   <div id="plist"></div>
+  </section>
+
+  <section class="safe">
    <h2 class="keep">Sync across devices</h2>
    <form class="acct" id="acct-form">
     <div id="acct-out">
