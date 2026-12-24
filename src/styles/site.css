@@ -100,8 +100,6 @@ textarea.field { min-height: 3.4em; resize: none; field-sizing: content; line-he
 .field:hover { border-color: var(--color-muted); }
 .field:focus-visible { outline: none; border-color: var(--color-accent); box-shadow: 0 1px 0 var(--color-accent); }
 .field::placeholder { color: color-mix(in oklch, var(--color-muted) 70%, transparent);  }
-.pair { display: grid; gap: var(--space-md); grid-template-columns: 1fr 8rem; }
-.pair label.sub { display: block; }
 .part .switch { margin-top: var(--space-sm); }
 
 .switch { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; font-weight: 500; color: var(--color-ink); cursor: pointer; }

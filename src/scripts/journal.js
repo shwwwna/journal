@@ -4,9 +4,12 @@ import * as habits from './habit-store.js';
 import {createPast,PARTS} from './past.js';
 {
 const $=i=>document.getElementById(i);
-const M=['mPray','thanks1','thanks2','thanks3','word','vWhen','vDo','neighbor','task','first','start','well'];
+const M=['mPray','thanks1','thanks2','thanks3','word','vWhen','vDo','task','well'];
 const E=['ePray','mercy','progress','exam','entrust'];
 const F=M.concat(E);
+// Questions no longer asked. Answers already written are kept, and still shown in Past, copied and restored.
+const OLD=['neighbor','first','start'];
+const ALL=F.concat(OLD);
 const LBL={mPray:'Morning prayers',thanks1:'Thankful',thanks2:'Thankful',thanks3:'Thankful',word:'Word',vWhen:'Virtue, when',vDo:'I will',neighbor:'Neighbour',task:'Most important task',first:'First action',start:'Start time',well:'Well-being',ePray:'Evening prayers',mercy:'Mercy seen',progress:'Progress',exam:'Examination',confess:'Bring to confession',entrust:'Entrusted'};
 const KEY='orthodox-journal-v1';
 const pad=n=>String(n).padStart(2,'0');
@@ -40,7 +43,9 @@ function save(){
  side();
 }
 function go(d){
- save();cur=d;
+ save();
+ if(d!==cur)nextHints();
+ cur=d;
  $('pick').value=d;
  const t=habits.dayOf();
  $('dlabel').textContent=d===t?'Today, '+nice(d):nice(d);
@@ -75,7 +80,9 @@ function open(v){
   history.scrollRestoration='manual';history.replaceState({y:scrollY},'');
   history.pushState(null,'',HASH[v]||location.pathname+location.search);history.scrollRestoration='auto';
  }
- view=v;render();
+ view=v;
+ if(v==='j')nextHints();
+ render();
  // Start the new view at its top if the last one was scrolled further down.
  const top=document.querySelector('.flow').offsetTop;
  if(changed&&scrollY>top)scrollTo(0,top);
@@ -103,7 +110,7 @@ const past=createPast({entries:()=>entries,write:(d,p)=>{part=p||(d===habits.day
 // Past entries are only drawn while they're on screen.
 function side(){if(view==='h')past()}
 function rows(){
- return Object.keys(entries).filter(k=>filled(entries[k],F)).sort().reverse().map(k=>{const r={Date:k};for(const f of F){const v=entries[k][f];if(v)r[LBL[f]+(f.startsWith('thanks')?' '+f.slice(-1):'')]=v===true?'Yes':v}return r});
+ return Object.keys(entries).filter(k=>filled(entries[k],ALL)).sort().reverse().map(k=>{const r={Date:k};for(const f of ALL){const v=entries[k][f];if(v)r[LBL[f]+(f.startsWith('thanks')?' '+f.slice(-1):'')]=v===true?'Yes':v}return r});
 }
 function asText(){
  return rows().map(r=>Object.entries(r).map(([k,v])=>k==='Date'?'## '+short(v):k+': '+v).join('\n')).join('\n\n');
@@ -121,13 +128,13 @@ $('te').addEventListener('click',()=>{part='e';open('j')});
 // Tapping the tab you're already on goes back to the top.
 for(const[id,v]of[['tj','j'],['tb','b'],['th','h']])$(id).addEventListener('click',()=>{if(view===v)scrollTo({top:0,behavior:'smooth'});else open(v)});
 document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const ids=['tj','tb','th'],i=ids.findIndex(x=>$(x).getAttribute('aria-selected')==='true'),n=ids[(i+(e.key==='ArrowRight'?1:2))%3];$(n).click();$(n).focus()});
-addEventListener('popstate',e=>{const v=fromHash();if(!v)return;view=v;render();const y=e.state?.y;if(y>=0)scrollTo(0,y)});
+addEventListener('popstate',e=>{const v=fromHash();if(!v)return;view=v;if(v==='j')nextHints();render();const y=e.state?.y;if(y>=0)scrollTo(0,y)});
 $('copy').addEventListener('click',()=>{save();const t=asText();if(!t){status('Nothing to copy yet');return}navigator.clipboard.writeText(t).then(()=>status('All entries copied')).catch(()=>status('Copy was blocked by the browser'))});
 $('backup').addEventListener('click',()=>{save();const b=new Blob([JSON.stringify({...entries,_habits2:habits.load()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='journal-backup-'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);status('Backup downloaded')});
-$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits2||o._habits){/* _habits2: this version's habits; _habits: ticks from older backups, added where this device has none */let h=habits.load();if(o._habits2)h=habits.merge(h,habits.clean(o._habits2));if(o._habits)h=habits.absorbOld(h,o._habits,1);habits.save(h);document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
+$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits2||o._habits){/* _habits2: this version's habits; _habits: ticks from older backups, added where this device has none */let h=habits.load();if(o._habits2)h=habits.merge(h,habits.clean(o._habits2));if(o._habits)h=habits.absorbOld(h,o._habits,1);habits.save(h);document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of ALL){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
 addEventListener('pagehide',save);
 document.addEventListener('journal:synced',()=>{try{entries=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}if(!dirty&&!timer)fill();side();progress()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save()}else follow(Date.now()-hiddenAt>18e5)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save()}else{nextHints();follow(Date.now()-hiddenAt>18e5)}});
 setInterval(()=>follow(false),60000);
 
 view=fromHash()||'j';

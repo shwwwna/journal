@@ -3,8 +3,10 @@
 import { dayOf } from './habit-store.js';
 
 // The parts of the morning (m) and evening (e) page, named as they are there, with the fields in each.
+// In the same order as the page. neighbor, first and start are no longer asked; they stay so older entries can be read,
+// and Neighbour comes last because it has no place on the page.
 export const PARTS = {
-  m: [['Thanksgiving', ['thanks1', 'thanks2', 'thanks3']], ['Word for the day', ['word']], ['Virtue', ['vWhen', 'vDo']], ['Neighbour', ['neighbor']], ['Priorities', ['task', 'first', 'start']], ['Well-being', ['well']]],
+  m: [['Thanksgiving', ['thanks1', 'thanks2', 'thanks3']], ['Word for the day', ['word']], ['Virtue', ['vWhen', 'vDo']], ['Priorities', ['task', 'first', 'start']], ['Well-being', ['well']], ['Neighbour', ['neighbor']]],
   e: [['Thanksgiving', ['mercy']], ['Progress', ['progress']], ['Examination', ['exam']], ['Entrusting', ['entrust']]],
 };
 const HALF = { m: 'Morning', e: 'Evening' };
