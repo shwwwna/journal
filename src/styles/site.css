@@ -325,3 +325,17 @@ i.ring { --w: 2px; width: 14px; }
 .acct { display: grid; gap: var(--space-sm); }
 .acct > div { display: grid; gap: var(--space-xs); }
 .acct [hidden] { display: none; }
+/* counsel and crisis help, folded under the morning and evening pages */
+.counsel { border-top: var(--rule-hair) solid var(--color-rule-2); }
+.counsel > summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; list-style: none; cursor: pointer; font-weight: 500; }
+.counsel > summary::-webkit-details-marker { display: none; }
+.counsel > summary::after { content: ""; flex-shrink: 0; width: 8px; height: 8px; margin: 0 6px; border: solid var(--color-muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.counsel[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.counsel[open] { padding-bottom: var(--space-lg); }
+.counsel h3 { margin-top: var(--space-lg); font-size: var(--text-md); font-weight: 500; }
+.counsel p, .counsel ul { margin: var(--space-xs) 0 0; color: var(--color-ink-2); line-height: 1.55; }
+.counsel ul { padding-left: 1.25rem; list-style: disc; }
+.counsel li + li { margin-top: var(--space-2xs); }
+.counsel b { font-weight: 500; color: var(--color-ink); }
+.counsel a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.counsel .counsel__lead { margin-top: 0; font-size: var(--text-lg); color: var(--color-ink); }

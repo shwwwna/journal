@@ -63,6 +63,7 @@ import Base from '../layouts/Base.astro';
     <li class="part">
      <p class="step__count" aria-hidden="true">V</p>
      <h2>Priorities</h2>
+     <p class="part__prompt">One thing, done steadily, is enough.</p>
      <label class="sub" for="task">Most important task</label>
      <input class="field" type="text" id="task" placeholder="Finish chapter 3 of the ML course and its exercises">
      <div class="pair">
@@ -98,7 +99,7 @@ import Base from '../layouts/Base.astro';
     <li class="part">
      <p class="step__count" aria-hidden="true">III</p>
      <h2>Examination</h2>
-     <p class="part__prompt">Where did I fall short, and what will I make right? Keep it brief, then let it go.</p>
+     <p class="part__prompt">Where did I fall short, and what will I make right? Keep it brief, then let it go. A hard day is not a verdict on my life.</p>
      <textarea class="field" id="exam" rows="3" placeholder="I rushed a client call and skipped the follow-up. I will send it first thing." aria-label="Examination"></textarea>
     </li>
     <li class="part">
@@ -109,6 +110,51 @@ import Base from '../layouts/Base.astro';
      <blockquote class="verse"><p>Lord Jesus Christ, Son of God, have mercy on me, a sinner. Glory to God for all things. Amen.</p></blockquote>
     </li>
    </ol>
+   <details class="counsel">
+    <summary>Counsel for the year</summary>
+    <p class="counsel__lead">Become steady before trying to become exceptional.</p>
+    <h3>The daily few</h3>
+    <p>On a hard day, these are plenty. Any one of them counts.</p>
+    <ul>
+     <li>Take medication as prescribed. Talk to the doctor before changing it.</li>
+     <li>Walk outdoors, up to 30 minutes.</li>
+     <li>Pray, and read a little Scripture.</li>
+     <li>Give focused time to work or study, as health allows.</li>
+     <li>Spend only on what is needed.</li>
+     <li>Talk with someone.</li>
+     <li>Go to bed at the usual time.</li>
+    </ul>
+    <h3>One season at a time</h3>
+    <ul>
+     <li><b>January to March: steady.</b> Health, simple habits, reliable work, a clear look at money.</li>
+     <li><b>April to June: learn.</b> One path, and two or three real projects.</li>
+     <li><b>July to September: grow.</b> Stable work, experience, the first savings.</li>
+     <li><b>October to December: gather.</b> Look back, save, and test one small idea.</li>
+    </ul>
+    <p>If a season runs long, let it. These are directions, not deadlines.</p>
+    <h3>Money, in order</h3>
+    <p>Reliable income, then an emergency fund, then better pay, then investing, then a business. Help family with a set amount that can be kept up.</p>
+    <h3>To lay down</h3>
+    <ul>
+     <li>Searching for the perfect career.</li>
+     <li>Comparing my progress with other people’s.</li>
+     <li>Starting something new before finishing what matters.</li>
+     <li>Researching instead of doing.</li>
+     <li>Making big, lasting decisions on my lowest days.</li>
+     <li>Measuring my worth by what I earn or finish.</li>
+    </ul>
+   </details>
+   <details class="counsel">
+    <summary>If today feels too heavy</summary>
+    <p class="counsel__lead">You don’t have to carry this alone, and you don’t have to write anything.</p>
+    <p>If you are thinking of ending your life, or aren’t sure you can stay safe, call now and stay near someone you trust.</p>
+    <ul>
+     <li><b>Emergency, Philippines:</b> <a href="tel:911">911</a></li>
+     <li><b>NCMH Crisis Hotline, Philippines, 24 hours:</b> <a href="tel:1553">1553</a> (landline), <a href="tel:+639178998727">0917-899-8727</a> (Globe/TM), <a href="tel:+639190571553">0919-057-1553</a> (Smart/TNT)</li>
+     <li><b>Other countries:</b> <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></li>
+    </ul>
+    <p>Your doctor would want to know too, even before the next appointment.</p>
+   </details>
   </form>
   <p class="notice" id="status" role="status"></p>
 
