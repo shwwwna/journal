@@ -4,14 +4,14 @@ import { dayOf } from './habit-store.js';
 
 // The parts of the morning (m) and evening (e) page, named as they are there, with the fields in each.
 export const PARTS = {
-  m: [['Thanksgiving', ['thanks1', 'thanks2', 'thanks3']], ['Word for the day', ['word']], ['Virtue', ['vWhen', 'vDo']], ['Neighbour', ['neighbor']], ['Priorities', ['task', 'first', 'start']], ['Well-being', ['well']]],
+  m: [['Thanksgiving', ['thanks1', 'thanks2', 'thanks3']], ['Word for the day', ['word']], ['Virtue', ['vWhen', 'vDo']], ['Priorities', ['task']], ['Well-being', ['well']]],
   e: [['Thanksgiving', ['mercy']], ['Progress', ['progress']], ['Examination', ['exam']], ['Entrusting', ['entrust']]],
 };
 const HALF = { m: 'Morning', e: 'Evening' };
 const PRAY = { m: ['mPray', 'Morning prayers said'], e: ['ePray', 'Evening prayers said'] };
-const LEAD = { vWhen: 'When', vDo: 'I will', first: 'First action', start: 'Start time' }; // fields that need a word before them
+const LEAD = { vWhen: 'When', vDo: 'I will' }; // fields that need a word before them
 // What a closed day shows: the first of these that was written. Examination is the most private, so it comes last.
-const PEEK = { m: ['word', 'vDo', 'task', 'neighbor', 'well', 'vWhen', 'first', 'start'], e: ['mercy', 'progress', 'entrust', 'exam'] };
+const PEEK = { m: ['word', 'vDo', 'task', 'well', 'vWhen'], e: ['mercy', 'progress', 'entrust', 'exam'] };
 const PAGE = 50; // search results shown at a time
 
 const $ = (i) => document.getElementById(i);
@@ -24,11 +24,7 @@ const monthName = (m) => fmt(m, { month: 'long', year: 'numeric' });
 const step = (m, n) => { const d = parse(m); d.setMonth(d.getMonth() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
 const count = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
 
-const val = (o, f) => {
-  const v = typeof o?.[f] === 'string' ? o[f].trim() : '';
-  const t = f === 'start' && /^(\d\d):(\d\d)/.exec(v);
-  return t ? new Date(2000, 0, 1, t[1], t[2]).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : v;
-};
+const val = (o, f) => (typeof o?.[f] === 'string' ? o[f].trim() : '');
 const wrote = (o, h) => !!o && (o[PRAY[h][0]] === true || PARTS[h].some(([, fs]) => fs.some((f) => val(o, f))));
 
 // Search ignores case, accents and curly quotes. Folding keeps the length, so a match's place in the folded text is its place in the original.
@@ -90,7 +86,7 @@ export function createPast({ entries, write }) {
     if (!wrote(o, h)) return '';
     const thanks = h === 'm' ? ['thanks1', 'thanks2', 'thanks3'].map((f) => val(o, f)).filter(Boolean).join('; ') : '';
     const f = PEEK[h].find((x) => val(o, x));
-    return '<span class="day__peek">' + esc(thanks || (f ? (f === 'start' ? LEAD.start + ' ' : '') + val(o, f) : PRAY[h][1])) + '</span>';
+    return '<span class="day__peek">' + esc(thanks || (f ? val(o, f) : PRAY[h][1])) + '</span>';
   }
   // For a search result: the first two parts that matched, and the words around each match.
   function hits(o, re) {
