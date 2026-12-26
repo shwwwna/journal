@@ -4,10 +4,11 @@ import * as habits from './habit-store.js';
 import {createPast,PARTS} from './past.js';
 {
 const $=i=>document.getElementById(i);
-const M=['mPray','thanks1','thanks2','thanks3','word','vWhen','vDo','neighbor','task','first','start','well'];
+const M=['mPray','thanks1','thanks2','thanks3','word','vWhen','vDo','task','well'];
 const E=['ePray','mercy','progress','exam','entrust'];
 const F=M.concat(E);
-const LBL={mPray:'Morning prayers',thanks1:'Thankful',thanks2:'Thankful',thanks3:'Thankful',word:'Word',vWhen:'Virtue, when',vDo:'I will',neighbor:'Neighbour',task:'Most important task',first:'First action',start:'Start time',well:'Well-being',ePray:'Evening prayers',mercy:'Mercy seen',progress:'Progress',exam:'Examination',confess:'Bring to confession',entrust:'Entrusted'};
+const RETIRED=['neighbor','first','start']; // no longer asked; restore still keeps what was written
+const LBL={mPray:'Morning prayers',thanks1:'Thankful',thanks2:'Thankful',thanks3:'Thankful',word:'Word',vWhen:'Virtue, when',vDo:'I will',task:'Most important task',well:'Well-being',ePray:'Evening prayers',mercy:'Mercy seen',progress:'Progress',exam:'Examination',confess:'Bring to confession',entrust:'Entrusted'};
 const KEY='orthodox-journal-v1';
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -124,7 +125,7 @@ document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='Arrow
 addEventListener('popstate',e=>{const v=fromHash();if(!v)return;view=v;render();const y=e.state?.y;if(y>=0)scrollTo(0,y)});
 $('copy').addEventListener('click',()=>{save();const t=asText();if(!t){status('Nothing to copy yet');return}navigator.clipboard.writeText(t).then(()=>status('All entries copied')).catch(()=>status('Copy was blocked by the browser'))});
 $('backup').addEventListener('click',()=>{save();const b=new Blob([JSON.stringify({...entries,_habits2:habits.load()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='journal-backup-'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);status('Backup downloaded')});
-$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits2||o._habits){/* _habits2: this version's habits; _habits: ticks from older backups, added where this device has none */let h=habits.load();if(o._habits2)h=habits.merge(h,habits.clean(o._habits2));if(o._habits)h=habits.absorbOld(h,o._habits,1);habits.save(h);document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
+$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;if(o._habits2||o._habits){/* _habits2: this version's habits; _habits: ticks from older backups, added where this device has none */let h=habits.load();if(o._habits2)h=habits.merge(h,habits.clean(o._habits2));if(o._habits)h=habits.absorbOld(h,o._habits,1);habits.save(h);document.dispatchEvent(new Event('journal:habits-restored'))}for(const d in o){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&o[d]&&typeof o[d]==='object'&&(!entries[d]||(entries[d].t||0)<(o[d].t||0))){const c={d,t:Number(o[d].t)||Date.now()};for(const k of F.concat(RETIRED)){const v=o[d][k];if(typeof v==='string'||typeof v==='boolean')c[k]=v}entries[d]=c;n++}}keepLocal();fill();side();status(n+' day'+(n===1?'':'s')+' restored')}catch(err){status('That file is not a journal backup')}e.target.value=''});
 addEventListener('pagehide',save);
 document.addEventListener('journal:synced',()=>{try{entries=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}if(!dirty&&!timer)fill();side();progress()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save()}else follow(Date.now()-hiddenAt>18e5)});
