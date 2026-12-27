@@ -1,6 +1,6 @@
 // The Habits tab: tick habits off, look back over the last few weeks, edit the list, and follow a 90-day plan.
 // The data, its storage and its merging live in habit-store.js.
-import { load, save, PERIODS, LINKS, PLAN_DAYS, planItems, isDate, newId, dayOf } from './habit-store.js';
+import { load, save, PERIODS, LINKS, PLAN_DAYS, planItems, isMin, isDate, newId, dayOf } from './habit-store.js';
 
 const JKEY = 'orthodox-journal-v1'; // the journal's entries, read so linked habits tick themselves
 const CLOSED = 'orthodox-journal-habits-closed'; // groups folded shut, as "period:group"
@@ -54,7 +54,7 @@ function back(p, s, i) {
   return ds(d);
 }
 
-let s = load(), per = 'd', day = null, view = 'check', phase = null /* the plan's 30 days on show; null follows the date */, journal = null, editing = null, ours = false;
+let s = load(), per = 'd', min = true /* the Minimum tab: the daily habits, but only the few you can't do without */, day = null, view = 'check', phase = null /* the plan's 30 days on show; null follows the date */, journal = null, editing = null, ours = false;
 const gone = new Set(); // habits deleted since the edit list was opened: still shown there, with Undo
 const drafts = {}; // half-typed new habits, as "period:group", kept when the list is redrawn
 let closed = new Set(); try { closed = new Set(JSON.parse(localStorage.getItem(CLOSED)) || []); } catch {}
@@ -86,6 +86,9 @@ function grouped(list) {
   for (const e of list) { if (!m.has(e[1].g)) m.set(e[1].g, []); m.get(e[1].g).push(e); }
   return [...m].sort((a, b) => (b[0] === '') - (a[0] === ''));
 }
+// The habits of the tab on screen. The minimum is short, so it has no groups.
+const listed = () => (min ? live('d').filter(([id, it]) => isMin(id, it)) : live(per));
+const sections = (list) => (min ? [['', list]] : grouped(list));
 const isOn = (it, date) => !(daily(it.p) && it.days && !it.days.includes(parse(date).getDay()));
 function state(id, it, k, date) {
   const v = s.ticks[k]?.[id]?.v ?? null;
@@ -123,7 +126,8 @@ function row(id, it, st) {
   } else {
     ctl = '<input type="checkbox" class="habit__box" id="hb-' + id + '" data-act="tick"' + (st.done ? ' checked' : '') + (st.fromJournal && it.link === 'entry' ? ' disabled' : '') + '>';
   }
-  if (!st.done) extra += '<button type="button" class="habit__skip" data-act="skip" aria-pressed="' + st.skip + '" aria-label="Skip ' + THIS[per] + ': ' + name + '">Skip</button>';
+  // Nothing on the minimum offers a skip, but one made under Daily can be undone.
+  if (!st.done && (!min || st.skip)) extra += '<button type="button" class="habit__skip" data-act="skip" aria-pressed="' + st.skip + '" aria-label="Skip ' + THIS[per] + ': ' + name + '">Skip</button>';
   // The text is the control's label, so tapping anywhere on it ticks (or counts) the habit.
   const text = '<label class="habit__text" for="hb-' + id + '"><span class="habit__name">' + name + '</span>' + meta(it, st) + '</label>';
   return '<li class="habit' + (st.done ? ' is-done' : st.skip ? ' is-skip' : '') + '" data-h="' + id + '">' + ctl + text + extra + '</li>';
@@ -131,22 +135,22 @@ function row(id, it, st) {
 
 // The tickable list for the period on screen, and how much of it is done.
 function checklist() {
-  const k = periodKey(per, day), list = live(per);
+  const k = periodKey(per, day), list = listed();
   const on = list.filter(([, it]) => isOn(it, day)), off = list.filter(([, it]) => !isOn(it, day));
   let all = 0, n = 0, skipped = 0, html = '';
-  for (const [g, items] of grouped(on)) {
+  for (const [g, items] of sections(on)) {
     let ga = 0, gn = 0;
     const rows = items.map(([id, it]) => { const st = state(id, it, k, day); if (st.skip) skipped++; else { ga++; if (st.done) gn++; } return row(id, it, st); }).join('');
     all += ga; n += gn;
     html += groupWrap(g, '<ul class="habits__list">' + rows + '</ul>', ga ? gn + ' of ' + ga : '');
   }
-  if (!list.length) html = '<p class="habits__empty">No ' + KIND(per) + ' habits yet.</p><button type="button" class="btn" data-act="add">Add a habit</button>';
+  if (!list.length) html = min ? '<p class="habits__empty">Nothing on your minimum yet. Press Edit to choose.</p>' : '<p class="habits__empty">No ' + KIND(per) + ' habits yet.</p><button type="button" class="btn" data-act="add">Add a habit</button>';
   if (off.length) html += '<p class="notice habits__off">Not on ' + esc(parse(day).toLocaleDateString(undefined, { weekday: 'long' })) + '’s list: ' + off.map(([, it]) => esc(it.text)).join('; ') + '.</p>';
   $('hbar').hidden = !list.length;
   $('hbar').style.setProperty('--p', all ? n / all : 0);
   const finished = all > 0 && n === all;
   $('hdone').hidden = !finished;
-  if (finished) $('hdone').textContent = 'Everything done ' + (daily(per) && day !== dayOf() ? 'for this day' : THIS[per]) + '. Glory to God for all things.';
+  if (finished) $('hdone').textContent = (min ? 'The minimum is done ' : 'Everything done ') + (daily(per) && day !== dayOf() ? 'for this day' : THIS[per]) + (min ? '. Anything more is extra' : '') + '. Glory to God for all things.';
   return { html, finished, count: list.length ? n + ' of ' + all + ' done' + (skipped ? ', ' + skipped + ' skipped' : '') : '' };
 }
 function renderCheck() {
@@ -170,7 +174,7 @@ function renderHistory() {
   const grid = (cells) => '<div class="hist__cells" style="--n:' + N + '" aria-hidden="true">' + cells + '</div>';
   let html = '<div class="hist__cols">' + grid(cols.map((c) => '<span>' + colLabel(per, c.d) + '</span>').join('')) + '</div>';
   let hit = 0, of = 0;
-  for (const [g, items] of grouped(live(per))) {
+  for (const [g, items] of sections(listed())) {
     const rows = items.map(([id, it]) => {
       let h = 0, o = 0, sk = 0;
       const cells = cols.map((c) => {
@@ -190,7 +194,7 @@ function renderHistory() {
     html += groupWrap(g, '<ul class="habits__list hist__list">' + rows + '</ul>', '');
   }
   html += '<p class="notice hist__key" aria-hidden="true"><span><i class="c-done"></i>Done</span><span><i class="c-part" style="--f:.5"></i>Part done</span><span><i class="c-skip"></i>Skipped</span><span><i></i>Missed</span><span><i class="c-off"></i>Not scheduled</span></p>';
-  $('hbody').innerHTML = live(per).length ? html : '<p class="habits__empty">No ' + PERIODS[per].toLowerCase() + ' habits yet.</p>';
+  $('hbody').innerHTML = listed().length ? html : '<p class="habits__empty">' + (min ? 'Nothing on your minimum yet.' : 'No ' + PERIODS[per].toLowerCase() + ' habits yet.') + '</p>';
   $('hperiod').textContent = 'Last ' + N + ' ' + NOUN[per][1];
   $('hcount').textContent = of ? hit + ' of ' + of + ' done. ' + (cols.some((c) => c.k === nowKey) ? 'The current ' + NOUN[per][0] + ' counts once it’s over.' : '') : '';
   $('hbar').hidden = true; $('hdone').hidden = true;
@@ -314,6 +318,15 @@ function renderEdit() {
   $('hcount').textContent = 'Type over a habit to reword it. Changes save as you go.';
   $('hbar').hidden = true; $('hdone').hidden = true;
 }
+// Editing the minimum is choosing it from the daily habits.
+function renderChoose() {
+  const rows = (items) => items.map(([id, it]) => '<li class="habit" data-h="' + id + '"><input type="checkbox" class="habit__box" id="hb-' + id + '" data-act="choose"' + (isMin(id, it) ? ' checked' : '') + '><label class="habit__text" for="hb-' + id + '"><span class="habit__name">' + esc(it.text) + '</span></label></li>').join('');
+  $('hbody').innerHTML = grouped(live('d')).map(([g, items]) => groupWrap(g, '<ul class="habits__list">' + rows(items) + '</ul>', items.filter(([id, it]) => isMin(id, it)).length + ' chosen')).join('')
+    + '<div class="habits__quick"><input class="field" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" data-act="quick" data-p="d" data-group="" value="' + esc(drafts['d:'] || '') + '" placeholder="Add something else" aria-label="Add something else to the minimum"><button type="button" class="habit__opt" data-act="quickadd" aria-label="Add to the minimum">Add</button></div>';
+  $('hperiod').textContent = 'Choose your minimum';
+  $('hcount').textContent = listed().length + ' chosen. Keep only what you would do on your worst day. The rest stays under Daily.';
+  $('hbar').hidden = true; $('hdone').hidden = true;
+}
 function reword(id, value) {
   const text = value.replace(/\s+/g, ' ').trim().slice(0, 200), it = s.items[id];
   if (!text || !it || text === it.text) return;
@@ -334,7 +347,7 @@ function quickAdd(box) {
   const { p, group: g } = box.dataset, text = box.value.replace(/\s+/g, ' ').trim();
   if (text) {
     const t = Date.now();
-    s.items[newId()] = { text, p, g, o: lastOrder() + 1, t, c: t };
+    s.items[newId()] = { text, p, g, o: lastOrder() + 1, t, c: t, ...(min && { min: true }) };
     delete drafts[p + ':' + g];
     keep(); render();
   }
@@ -349,10 +362,10 @@ function render() {
   const keepFocus = li && [li.dataset.h, f.dataset.act], keepPhase = $('hbody').contains(f) && f.dataset.act === 'phase';
   const plan = per === 'p', off = plan && !start();
   if (off || (plan && view === 'history')) view = 'check'; // the plan has its tracker instead of a history
-  (view === 'history' ? renderHistory : view === 'edit' ? renderEdit : plan ? renderPlan : renderCheck)();
+  (view === 'history' ? renderHistory : view === 'edit' ? (min ? renderChoose : renderEdit) : plan ? renderPlan : renderCheck)();
   $('htools').hidden = off;
   $('htools').querySelector('[data-v="history"]').hidden = plan;
-  document.querySelectorAll('#hseg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === per));
+  document.querySelectorAll('#hseg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === (min ? 'min' : per)));
   document.querySelectorAll('#htools button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view));
   if (keepPhase) $('hbody').querySelector('[data-act="phase"][aria-pressed="true"]')?.focus();
   if (keepFocus) {
@@ -409,9 +422,10 @@ dlg.addEventListener('close', () => {
   if (prev?.c || !prev) it.c = prev?.c || it.t;
   if (daily(p) && days.length && days.length < 7) it.days = days;
   if (n > 1) it.n = n;
+  if (typeof prev?.min === 'boolean') it.min = prev.min;
   if (daily(p) && $('he-link').value) it.link = $('he-link').value;
   s.items[editing || newId()] = it;
-  per = p; keep(); render();
+  per = p; min = false; keep(); render();
 });
 $('he-del').addEventListener('click', () => {
   dlg.close();
@@ -419,8 +433,8 @@ $('he-del').addEventListener('click', () => {
 });
 
 // ---- events ----
-$('hseg').innerHTML = Object.entries(TABS).map(([p, n]) => '<button type="button" data-p="' + p + '">' + n + '</button>').join('');
-$('hseg').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) { per = b.dataset.p; gone.clear(); render(); } });
+$('hseg').innerHTML = Object.entries({ min: 'Minimum', ...TABS }).map(([p, n]) => '<button type="button" data-p="' + p + '">' + n + '</button>').join('');
+$('hseg').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) { min = b.dataset.p === 'min'; per = min ? 'd' : b.dataset.p; gone.clear(); render(); } });
 $('htools').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { view = view === b.dataset.v ? 'check' : b.dataset.v; gone.clear(); render(); } });
 $('hbody').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
@@ -466,6 +480,11 @@ $('hbody').addEventListener('focusout', (e) => {
 $('hbody').addEventListener('change', (e) => {
   if (e.target.id === 'pl-first') { drafts.start = isDate(e.target.value) ? e.target.value : null; if (drafts.start) $('hperiod').textContent = title(drafts.start); }
   if (e.target.dataset.plan === 'start' && isDate(e.target.value)) { phase = null; setPlan('start', e.target.value); }
+  if (e.target.dataset.act === 'choose') {
+    const id = e.target.closest('[data-h]').dataset.h, it = s.items[id];
+    s.items[id] = { ...it, min: e.target.checked, t: Math.max(Date.now(), it.t + 1) };
+    keep(); return render();
+  }
   if (e.target.dataset.act !== 'tick') return;
   const id = e.target.closest('[data-h]').dataset.h, it = s.items[id], k = periodKey(per, day), on = e.target.checked;
   if (it.link === 'mPray' || it.link === 'ePray') {

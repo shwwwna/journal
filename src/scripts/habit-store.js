@@ -4,7 +4,8 @@
 //   items: { id: { text, p, g, o, t, c?, days?, n?, link?, del? } }
 //     p: period (d w m q y), or p for a daily habit of the 90-day plan and h for one of its “on a hard day” versions, g: group name ('' for none), o: sort order, t: when last edited, c: when added (built-in ones have none),
 //     days: weekdays a daily habit is on (0 = Sunday; absent = every day), n: times per period (absent = once),
-//     link: a journal field that ticks it (mPray, ePray, or entry = anything written that day), del: deleted.
+//     link: a journal field that ticks it (mPray, ePray, or entry = anything written that day), del: deleted,
+//     min: whether a daily habit is on the Minimum list (absent = only if it is in MINIMUM below).
 //   ticks: { periodKey: { id: { v, t } } }
 //     periodKey is the day (2026-12-21), ISO week (2026-W52), month (2026-12), quarter (2026-Q4) or year (2026).
 //     v: true (done), a count, 'skip', or null (cleared). t: when it was set.
@@ -42,6 +43,9 @@ const LIST = {
   q: { '': ['Review long-term career direction', 'Evaluate professional skills and knowledge gaps', 'Review emergency fund and financial security', 'Evaluate physical and mental health progress', 'Reflect on spiritual life and church participation', 'Review relationships and lifestyle', 'Adjust goals and routines'] },
   y: { '': ['Complete preventive health and dental checkups', 'Review long-term financial goals', 'Review career and professional development plans', 'Evaluate household needs and living arrangements', 'Reflect on spiritual growth', 'Set goals for the coming year', 'Take a proper vacation or extended rest'] },
 };
+// The daily minimum until you choose your own: the few built-in habits to keep on any day.
+const MINIMUM = new Set(['Get out of bed, make it, and stay out of bed during waking hours', 'Eat balanced meals and drink enough water', 'Take prescribed medication as directed', 'Morning prayers', 'Evening prayers and reflection'].map(slug));
+export const isMin = (id, it) => it.p === 'd' && (it.min ?? MINIMUM.has(id));
 export function defaults() {
   const items = {};
   let o = 0;
@@ -99,6 +103,7 @@ export function clean(h) {
     const n = Math.floor(Number(it.n));
     if (n >= 2 && n <= 99) x.n = n;
     if (Object.hasOwn(LINKS, it.link)) x.link = it.link;
+    if (typeof it.min === 'boolean') x.min = it.min;
     if (it.del) x.del = true;
     if (Number(it.c) > 0) x.c = Number(it.c);
     out.items[id] = x;
