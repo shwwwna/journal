@@ -59,6 +59,7 @@ try {
   const morning = await screen('tm');
   // Tick some habits (the list redraws after each tick), then scroll so the list fills the screen.
   const habits = await screen('tb', `
+    document.querySelector('#hseg [data-p="d"]').click();
     for (const n of [0, 1, 2, 4, 5, 7, 8, 11, 12, 14, 15]) document.querySelectorAll('#habits .habit__box')[n]?.click();
     scrollTo(0, document.getElementById('hseg').getBoundingClientRect().top + scrollY - 28);`);
 
